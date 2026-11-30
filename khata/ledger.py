@@ -234,42 +234,64 @@ class Ledger:
         """लेना: what everyone who owes the shop owes, together."""
         return round(sum(b for b in self._balances() if b > 0), 2)
 
-    def due_reminders(self, today: datetime | None = None) -> list[dict]:
-        """Udhaar, loans and promises whose day is near (from two-thirds of the time) or past, and still open."""
+    def open_dues(self, today: datetime | None = None) -> list[dict]:
+        """Udhaar, loans and promises with a return date that are still open, nearest first, with the days
+        left (counted by calendar day, so it goes down by one every midnight; below zero means late).
+
+        Money that came back after an entry closes the dated entries in order of their dates, each rupee once."""
         today = today or now()
+        rows = [dict(r) for r in self.db.execute(
+            "SELECT e.*, c.name AS customer_name, c.name_hi AS customer_name_hi, c.tag AS customer_tag, "
+            "c.tag_hi AS customer_tag_hi FROM entries e JOIN customers c ON c.id = e.customer_id "
+            "WHERE e.due_at IS NOT NULL AND e.reversed_by IS NULL ORDER BY e.due_at, e.id")]
         out = []
-        for e in self.db.execute("SELECT e.*, c.name AS customer_name, c.name_hi AS customer_name_hi, c.tag AS customer_tag, "
-                                 "c.tag_hi AS customer_tag_hi FROM entries e JOIN customers c ON c.id = e.customer_id "
-                                 "WHERE e.due_at IS NOT NULL AND e.reversed_by IS NULL"):
-            e = dict(e)
-            created, due = _aware(e["created_at"]), _aware(e["due_at"])
-            bal = self.balance(e["customer_id"])
-            back = ("payment", "repaid_to_me") if e["type"] in ("credit", "lent") else ("paid", "repaid_by_me")
-            repaid = self.db.execute("SELECT COALESCE(SUM(amount), 0) FROM entries WHERE customer_id = ? AND type IN (?, ?) "
-                                     "AND reversed_by IS NULL AND created_at >= ?",
-                                     (e["customer_id"], *back, e["created_at"])).fetchone()[0]
-            if e["type"] in ("credit", "lent", "borrowed"):
-                still_open = repaid < e["amount"]      # what came back after it, not other dues
-            else:
-                still_open = bal != 0                  # a promise ("baaki agle hafte"): open while money is still due
-            start = created + (due - created) * 2 / 3
-            if still_open and today >= start:
-                e.update(days_left=(due.date() - today.date()).days, balance=bal)
-                out.append(e)
+        for cid in {r["customer_id"] for r in rows}:
+            bal = self.balance(cid)
+            for kinds, back, owed in ((("credit", "lent"), ("payment", "repaid_to_me"), bal > 0.005),
+                                      (("borrowed",), ("paid", "repaid_by_me"), bal < -0.005)):
+                mine = [r for r in rows if r["customer_id"] == cid and r["type"] in kinds]
+                for r in mine:
+                    r["left"] = r["amount"]
+                for pay in self.db.execute(f"SELECT amount, created_at FROM entries WHERE customer_id = ? AND reversed_by IS NULL "
+                                           f"AND type IN ({','.join('?' * len(back))}) ORDER BY created_at, id", (cid, *back)):
+                    money = pay["amount"]
+                    for r in mine:
+                        if _aware(r["created_at"]) <= _aware(pay["created_at"]):
+                            used = min(money, r["left"])
+                            r["left"], money = r["left"] - used, money - used
+                out += [{**r, "left": round(min(r["left"], abs(bal)), 2)} for r in mine if owed and r["left"] > 0.005]
+            out += [{**r, "left": abs(bal)} for r in rows      # a promise ("baaki agle hafte"): open while money is due
+                    if r["customer_id"] == cid and r["type"] not in ("credit", "lent", "borrowed") and bal != 0]
+        for e in out:
+            e.update(days_left=(_aware(e["due_at"]).astimezone(IST).date() - today.astimezone(IST).date()).days,
+                     balance=self.balance(e["customer_id"]))
         return sorted(out, key=lambda e: e["due_at"])
+
+    def due_reminders(self, today: datetime | None = None) -> list[dict]:
+        """The open dues to remind about: from two-thirds of the time, until the money is back."""
+        today = today or now()
+        return [e for e in self.open_dues(today)
+                if today >= (c := _aware(e["created_at"])) + (_aware(e["due_at"]) - c) * 2 / 3]
 
     def total_payable(self) -> float:
         """देना: what the shop owes (suppliers, loans taken, advances), together."""
         return round(-sum(b for b in self._balances() if b < 0), 2)
 
-    def rows(self, sort: str = "due", query: str = "") -> list[dict]:
-        out = []
+    def rows(self, sort: str = "due", query: str = "", today: datetime | None = None) -> list[dict]:
+        out, dues = [], {}
+        for e in self.open_dues(today):
+            dues.setdefault(e["customer_id"], e)               # the nearest (or most late) date
         for c in self.customers():
             if query and query.lower() not in " ".join(c.get(k) or "" for k in ("name", "tag", "name_hi", "tag_hi")).lower():
                 continue
             c["days"] = self.days_unpaid(c["id"]) if c["balance"] > 0 else 0
+            due = dues.get(c["id"])
+            c["due_at"], c["days_left"] = (due["due_at"], due["days_left"]) if due and c["balance"] else (None, None)
+            late = c["days_left"] < 0 if c["days_left"] is not None else c["days"] > 30     # no date set: late after 30 days
+            c["status"] = "settled" if abs(c["balance"]) < 0.005 else "late" if late else "open"
             out.append(c)
-        key = {"due": lambda c: -c["balance"], "oldest": lambda c: -c["days"], "az": lambda c: c["name"].lower()}
+        key = {"due": lambda c: -c["balance"], "oldest": lambda c: -c["days"],
+               "soon": lambda c: (c["days_left"] is None, c["days_left"] or 0, -c["days"]), "az": lambda c: c["name"].lower()}
         return sorted(out, key=key.get(sort, key["due"]))
 
     def overdue(self, days: int = 30) -> list[dict]:

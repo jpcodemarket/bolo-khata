@@ -1,6 +1,6 @@
 // Offline-first shell: the app opens without a network. API calls always go to
 // the network; when they fail, the page keeps the sentence as a draft to finish later.
-const CACHE = 'bolo-khata-v22';
+const CACHE = 'bolo-khata-v23';
 const SHELL = ['/app', '/', '/css/app.css', '/css/landing.css', '/js/main.js', '/js/api.js', '/js/i18n.js', '/js/voice.js', '/js/talk.js',
   '/js/screens.js', '/js/customer.js', '/js/settings.js', '/js/landing.js', '/js/login.js', '/js/landing-text.js',
   '/js/lang/hi.js', '/js/lang/en.js', '/js/lang/mr.js', '/js/lang/gu.js', '/js/lang/bn.js', '/js/lang/kn.js', '/icon.svg', '/manifest.webmanifest'];

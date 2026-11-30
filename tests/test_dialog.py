@@ -94,7 +94,7 @@ def test_unclear_direction_is_asked(ledger):
 
 def test_missing_amount_is_asked(ledger):
     s, r = talk(ledger, "Verma ji 3 packet biscuit", "90", "udhaar")
-    assert r[0]["say"] == "कितना हुआ?"
+    assert r[0]["say"] == "कितने रुपये?"
     assert r[2]["data"]["amount"] == 90
 
 
@@ -153,7 +153,7 @@ def test_three_misses_offer_typing(ledger):
 
 def test_english_replies(ledger):
     _, r = talk(ledger, "Patel uncle ko 100 udhaar", lang="en")
-    assert "given (udhaar)" in r[0]["say"] and "Correct?" in r[0]["say"]
+    assert "on udhaar" in r[0]["say"] and "Is this right?" in r[0]["say"]
 
 
 def test_phone_from_spoken_digits():
@@ -164,7 +164,7 @@ def test_phone_from_spoken_digits():
 def test_english_session_speaks_english_and_hindi_session_hindi(ledger):
     _, en = talk(ledger, "Sharma ji, 2 kg flour and oil, 340 on credit", "gali 4", lang="en")
     assert en[0]["say"].startswith("Which Sharma ji?") and en[1]["data"]["amount"] == 340
-    assert en[1]["data"]["customer"]["name"] == "Sharma ji" and "Correct?" in en[1]["say"]
+    assert en[1]["data"]["customer"]["name"] == "Sharma ji" and "Is this right?" in en[1]["say"]
     _, hi = talk(ledger, "शर्मा जी को 340 उधार", "गली 4 वाले")
     assert hi[0]["say"].startswith("कौनसे शर्मा जी?")
     assert hi[1]["data"]["customer"] == {"id": en[1]["data"]["customer"]["id"], "name": "शर्मा जी", "tag": "गली 4 वाले"}

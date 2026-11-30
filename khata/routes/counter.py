@@ -88,7 +88,7 @@ def set_lang(sid: str, body: Start, request: Request):
 def today(request: Request, lang: str = "hi"):
     ledger = current_shop(request).ledger
     lang = langs.norm(lang)
-    reminders = [{**entry_view(e, lang), "days_left": e["days_left"], "due_label": date_label(e["due_at"], lang),
+    reminders = [{**entry_view(e, lang), "days_left": e["days_left"], "left": e["left"], "due_label": date_label(e["due_at"], lang),
                   "balance": e["balance"]} for e in ledger.due_reminders()]
     return {"stats": ledger.day_stats(), "recent": [entry_view(e, lang) for e in ledger.recent(5)],
             "shop": ledger.shop(), "reminders": reminders}

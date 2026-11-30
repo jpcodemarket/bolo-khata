@@ -262,7 +262,7 @@ class Commands:
             if not rev:
                 return self.reply(self._t("undo_none"), "counter")
             left = self.ledger.balance(rev["customer_id"])
-            return self.reply(self._t("undo_done", balance=balance_text(left, self.lang)), "counter", entry=entry_view(rev, self.lang))
+            return self.reply(self._t("undo_done", balance=balance_text(left, self.lang, entry_view(rev, self.lang)["customer_name"])), "counter", entry=entry_view(rev, self.lang))
         self.reset()
         return self.reply(self._t("cancelled"), "counter")
 

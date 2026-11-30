@@ -116,8 +116,8 @@ const SCREENS = {
   // A loan: when will it come back? Buttons for the usual answers, or say it.
   due(d, r) {
     const b = (v, k) => `<button class="kind" data-choice="${v}">${tr(k)}</button>`;
-    const loan = ['lent', 'borrowed'].includes(d.kind);
-    return `<h2 class="ask hd">${tr(loan ? 'due_head' : 'due_when')}</h2>${quote(r.say)}
+    const loan = ['credit', 'lent', 'borrowed'].includes(d.kind);
+    return `<h2 class="ask hd">${tr(d.kind === 'borrowed' ? 'due_head_me' : loan ? 'due_head' : 'due_when')}</h2>${quote(r.say)}
       <div class="due-btns">${b('d7', 'due_7')}${b('d15', 'due_15')}${b('d30', 'due_30')}${b('d90', 'due_90')}${b('skip', 'due_skip')}</div>`;
   },
 

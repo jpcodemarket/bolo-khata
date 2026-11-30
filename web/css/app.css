@@ -137,7 +137,7 @@ a.logo { color: var(--ink); text-decoration: none; }
 @keyframes rec-ring { 0% { box-shadow: 0 0 0 0 rgba(180, 35, 24, .5); } 80%, 100% { box-shadow: 0 0 0 12px rgba(180, 35, 24, 0); } }
 .sort { margin-bottom: 12px; }
 .table { overflow: hidden; }
-.thead, .trow { display: grid; grid-template-columns: 1fr 44px 84px; gap: 6px; padding: 11px 14px; align-items: center; }
+.thead, .trow { display: grid; grid-template-columns: minmax(0,1fr) 92px 78px; gap: 6px; padding: 11px 14px; align-items: center; }
 .thead { background: var(--ink); color: #fff; font: 700 14px var(--hd); } .thead span:not(:first-child), .trow span:not(:first-child) { text-align: right; }
 .trow { border-top: 1.5px dashed var(--dash); cursor: pointer; font-weight: 600; } .trow.old { background: var(--amber); }
 .trow .d { color: var(--muted); font-size: 14px; } .trow.old .d { color: var(--orange); font-weight: 700; }
@@ -353,3 +353,12 @@ body.logged-out .tabs, body.logged-out #btn-settings, body.logged-out .brand .sm
   background: #F5F3FF; font: 700 13px var(--hd); }
 .kinds.one { grid-template-columns: 1fr; }
 .kinds.one .kind { min-height: 58px; font-size: 17px; }
+
+/* Ledger: on time / overdue / all */
+.ltabs { display: flex; gap: 6px; margin-bottom: 12px; }
+.ltabs button { flex: 1; min-width: 0; min-height: 48px; padding: 6px 4px; border: 2px solid var(--ink); border-radius: 12px; background: var(--white); color: var(--ink); font: 700 15px/1.2 var(--hd); cursor: pointer; }
+.ltabs button.on { background: var(--ink); color: #fff; }
+.ltabs button.late.on { background: var(--red); border-color: var(--red); }
+.trow .d small, .trow .b small { display: block; font: 600 12px var(--hd); color: var(--muted); }
+.trow .d { line-height: 1.2; } .trow .d i { font-style: normal; opacity: .8; }
+.due-line { font-weight: 700; color: var(--orange); } .due-line.late { color: var(--red); }

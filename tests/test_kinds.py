@@ -55,7 +55,7 @@ def test_cash_loan_and_its_return(ledger):
     r = s.handle("Joshi ji ko 1000 nakad udhaar diye")
     assert r["screen"] == "due" and r["data"]["kind"] == "lent"
     r = s.handle("skip")
-    assert r["data"]["direction"] == "lent" and "lent in cash" in r["say"] and "returned by" not in r["say"]
+    assert r["data"]["direction"] == "lent" and "You lent" in r["say"] and "in cash" in r["say"] and "returned by" not in r["say"]
     s.handle("yes")
     r = Session(ledger, "en").handle("Joshi ji ne udhaar lautaya 1000")
     assert r["data"]["direction"] == "repaid_to_me"
@@ -74,7 +74,7 @@ def test_unclear_kind_offers_every_kind(ledger):
 def test_a_said_day_is_kept_and_read_back(ledger):
     s = Session(ledger, "hi")
     r = s.handle("कल का गोपाल जी को 200 उधार")
-    assert r["screen"] == "readback" and r["data"]["date"] and r["say"].startswith("गोपाल जी, " + r["data"]["date"])
+    assert r["screen"] == "readback" and r["data"]["date"] and r["say"].startswith(r["data"]["date"] + ", आपने गोपाल जी को")
     saved = s.handle("हाँ")
     when = saved["data"]["entry"]["created_at"][:10]
     assert when == (now() - timedelta(days=1)).date().isoformat()
@@ -184,7 +184,7 @@ def test_udhaar_given_asks_when_it_comes_back_and_reminds(ledger):
     r = s.handle("Gave Patel uncle 200 udhaar")
     assert r["screen"] == "due" and r["data"]["kind"] == "credit"
     r = s.handle("15 days")
-    assert r["screen"] == "readback" and "given (udhaar)" in r["say"] and "to be returned by" in r["say"]
+    assert r["screen"] == "readback" and "on udhaar" in r["say"] and "to be returned by" in r["say"]
     s.handle("yes")
     entry = ledger.recent(1)[0]
     assert entry["due_at"] and ledger.due_reminders() == []
@@ -206,7 +206,7 @@ def test_udhaar_return_date_can_be_skipped(ledger):
 
 def test_english_says_given_and_to_collect(ledger):
     r = Session(ledger, "en").handle("Gave Patel uncle 200 udhaar")
-    assert "given (udhaar)" in r["say"] and "To collect" in r["say"] and "credit" not in r["say"]
+    assert "You gave Patel uncle ₹200 on udhaar" in r["say"] and "now owes you" in r["say"] and "credit" not in r["say"]
 
 
 def test_i_gave_asks_only_the_gave_side(ledger):
@@ -225,3 +225,49 @@ def test_i_got_asks_only_the_got_side(ledger):
 def test_i_is_not_part_of_a_new_name(ledger):
     r = Session(ledger, "hi").handle("मैंने गुप्ता होलसेल को 3000 दिए")
     assert "नया ग्राहक: गुप्ता होलसेल?" in r["say"]
+
+
+# ---- days left, and the Overdue tab -------------------------------------------------
+def _status(ledger, cid, days):
+    return next(c for c in ledger.rows(today=now() + timedelta(days=days)) if c["id"] == cid)
+
+
+def test_days_left_go_down_every_day_then_the_customer_is_late():
+    led = Ledger(":memory:")
+    arnold = led.add_customer("Arnold")["id"]
+    led.add_entry(arnold, "credit", 1000, due_at=now() + timedelta(days=30))
+    assert [_status(led, arnold, d)["days_left"] for d in (0, 1, 29, 30, 31)] == [30, 29, 1, 0, -1]
+    assert [_status(led, arnold, d)["status"] for d in (0, 30, 31)] == ["open", "open", "late"]   # due today is still on time
+    led.add_entry(arnold, "payment", 1000)
+    assert _status(led, arnold, 31)["status"] == "settled"
+
+
+def test_one_payment_does_not_close_two_dates():
+    led = Ledger(":memory:")
+    a = led.add_customer("Arnold")["id"]
+    led.add_entry(a, "credit", 1000, due_at=now() + timedelta(days=10))
+    led.add_entry(a, "credit", 500, due_at=now() + timedelta(days=20))
+    led.add_entry(a, "payment", 1200)
+    assert [(e["left"], e["days_left"]) for e in led.open_dues()] == [(300, 20)]
+
+
+def test_without_a_date_late_after_30_days():
+    led = Ledger(":memory:")
+    a = led.add_customer("Arnold")["id"]
+    led.add_entry(a, "credit", 100, at=now() - timedelta(days=31))
+    c = led.rows()[0]
+    assert c["status"] == "late" and c["days_left"] is None
+
+
+def test_a_loan_the_shop_took_is_late_too():
+    led = Ledger(":memory:")
+    a = led.add_customer("Gupta")["id"]
+    led.add_entry(a, "borrowed", 5000, due_at=now() + timedelta(days=5))
+    assert _status(led, a, 0)["status"] == "open" and _status(led, a, 6)["status"] == "late"
+
+
+@pytest.mark.parametrize("lang, side", [(x, s) for x in ("en", "hi", "mr", "gu", "bn", "kn") for s in ("to", "from", None)])
+def test_which_kind_is_asked_in_a_whole_sentence(ledger, lang, side):
+    from khata.say import T
+    key = "direction" + (f"_{side}" if side else "")
+    assert "{who}" in T[lang][key] and "{amt}" in T[lang][key] and T[lang][key].endswith("?")

@@ -18,7 +18,7 @@ from .commands import Commands
 from .ledger import Ledger
 from .dates import date_of
 from .numbers import digits_of, expand, find_numbers
-from .say import DIR, balance_text, name_of, rupees, t, tag_of, when_text, who, words
+from .say import balance_text, name_of, rupees, said, t, tag_of, who, words
 from .text import has_any, tokens
 from .words import words as vocab
 from .views import readback_view, saved_view
@@ -240,7 +240,7 @@ class Session(Commands):
             return self.reply(self._t("amount"), "readback", "answer", **readback_view(self, partial=True))
         if not d.direction:
             self.stage = "ask_direction"
-            return self.reply(self._t("direction", who=who(d.customer, self.lang), amt=rupees(d.amount)), "direction",
+            return self.reply(self._t("direction" + (f"_{d.side}" if d.side else ""), who=who(d.customer, self.lang), amt=rupees(d.amount)), "direction",
                               "answer", customer=self._card(d.customer), amount=d.amount, side=d.side)
         asks = ("credit", "lent", "borrowed") if self.ASK_DUE_ON_UDHAAR else ("lent", "borrowed")
         if (d.direction in asks or d.promise) and not d.due and not d.due_asked:
@@ -250,9 +250,9 @@ class Session(Commands):
 
     def _readback(self):
         d = self.draft
-        say = self._t("readback", who=who(d.customer, self.lang), amt=rupees(d.amount),
-                      dir=DIR[self.lang][d.direction] + (f" ({d.note})" if d.note else ""),
-                      when=when_text(d.at, self.lang), balance=balance_text(self._new_total(), self.lang) + self._due_text())
+        say = self._t("readback", what=said(d.direction, self.lang, who(d.customer, self.lang), d.amount, d.at),
+                      note=f" ({d.note})" if d.note else "", due=self._due_text(),
+                      balance=balance_text(self._new_total(), self.lang, name_of(d.customer, self.lang)))
         return self.reply(say, "readback", "yes_no", **readback_view(self))
 
     # ---- answers to questions ------------------------------------------------
@@ -428,7 +428,7 @@ class Session(Commands):
             self.stage, self.draft = "send_receipt", Draft(customer=customer, target=entry)
             return self.reply(self._t("saved_receipt", who=name_of(customer, self.lang)), "saved", "yes_no", **view)
         self.reset()
-        return self._next_or(self.reply(self._t("saved", who=name_of(customer, self.lang), balance=balance_text(customer["balance"], self.lang)),
+        return self._next_or(self.reply(self._t("saved", who=name_of(customer, self.lang), balance=balance_text(customer["balance"], self.lang, who(customer, self.lang))),
                                         "saved", "none", **view))
 
     def _next_or(self, out: dict) -> dict:

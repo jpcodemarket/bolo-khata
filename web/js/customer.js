@@ -16,6 +16,7 @@ export async function showCustomer(id, { back, say, toast }) {
       <div><h2 class="hd" style="font-size:24px">${esc(c.name)}${c.tag ? ' · ' + esc(c.tag) : ''}</h2>
       <div class="muted small">${esc(meta)}</div></div></div>
     <div class="card bal-card"><div><div class="label">${tr(c.balance < 0 ? 'to_give' : 'due')}</div><div class="big ${c.balance < 0 ? 'owe' : ''}">₹${rupees(Math.abs(c.balance))}</div>
+      ${d.due_label ? `<div class="small due-line ${d.days_left < 0 ? 'late' : ''}">⏳ ${esc(tr('due_chip', { date: d.due_label }))} · ${d.days_left === 0 ? tr('rem_today') : d.days_left > 0 ? tr(d.days_left === 1 ? 'rem_left1' : 'rem_left', { n: d.days_left }) : tr(d.days_left === -1 ? 'rem_late1' : 'rem_late', { n: -d.days_left })}</div>` : ''}
       ${d.oldest_label ? `<div class="muted small">${tr('oldest')}: ${esc(d.oldest_label)}</div>` : ''}</div>
       <div class="acts"><button class="btn saffron" data-remind>${tr('remind')}</button>
       <button class="btn" data-statement>${tr('full')}</button></div></div>

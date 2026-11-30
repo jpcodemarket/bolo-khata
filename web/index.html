@@ -77,9 +77,14 @@
       <input id="search" type="search" autocomplete="off" data-i18n-ph="search_ph" placeholder="नाम बोलिए या लिखिए…">
       <button class="mini-stamp" id="btn-search-mic" data-i18n-label="name_mic" aria-label="नाम बोलिए"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><rect x="8.5" y="2.5" width="7" height="12" rx="3.5"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3.5"/></svg></button>
     </div>
+    <div class="ltabs" id="ltabs" role="tablist">
+      <button class="on" role="tab" aria-selected="true" data-ltab="open"><span data-i18n="lt_open">समय बाकी</span> <b id="n-open"></b></button>
+      <button class="late" role="tab" aria-selected="false" data-ltab="late"><span data-i18n="lt_late">समय निकल गया</span> <b id="n-late"></b></button>
+      <button role="tab" aria-selected="false" data-ltab="all"><span data-i18n="lt_all">सभी</span> <b id="n-all"></b></button>
+    </div>
     <div class="chips sort" id="sort">
       <button class="chip on" data-sort="due" data-i18n="sort_due">सबसे ज़्यादा</button>
-      <button class="chip warn" data-sort="oldest" id="sort-old" data-i18n="sort_old">30+ दिन</button>
+      <button class="chip" data-sort="soon" data-i18n="sort_soon">लौटाने की तारीख</button>
       <button class="chip" data-sort="az" data-i18n="sort_az">अ–ज़</button>
     </div>
     <div class="card table" id="ledger-table"></div>

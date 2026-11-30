@@ -11,7 +11,7 @@ import { showSettings } from './settings.js';
 import { showLogin } from './login.js';
 
 const $ = (id) => document.getElementById(id);
-let cfg = null, sort = 'due', searchTimer = null;
+let cfg = null, ltab = 'open', sort = 'due', searchTimer = null;
 let current = 'counter', customerId = null, me = null;
 
 export function toast(msg) {
@@ -49,6 +49,9 @@ async function refreshCounter() {
   renderPending();
 }
 
+// "30 days left", "today", "2 days late"
+const leftText = (n) => (n === 0 ? tr('rem_today') : n > 0 ? tr(n === 1 ? 'rem_left1' : 'rem_left', { n }) : tr(n === -1 ? 'rem_late1' : 'rem_late', { n: -n }));
+
 // ---- the question box: greets, says what is due, reminds of loans, asks what to write
 let spokenFor = '';
 function askBox(d) {
@@ -56,10 +59,10 @@ function askBox(d) {
   const say = `${tr('greet_hi')} ${tr('greet_get', { x: rupees(get) })}${give ? ', ' + tr('greet_give', { x: rupees(give) }) : ''}. ${tr('greet_q')}`;
   const rems = (d.reminders || []).map((e) => {
     const who = e.customer_name + (e.customer_tag ? ' · ' + e.customer_tag : '');
-    const loan = ['lent', 'borrowed'].includes(e.type);
-    const line = loan ? tr(e.type === 'borrowed' ? 'rem_me' : 'rem_them', { who: esc(who), amt: rupees(e.amount), date: esc(e.due_label) })
+    const loan = ['credit', 'lent', 'borrowed'].includes(e.type);
+    const line = loan ? tr(e.type === 'borrowed' ? 'rem_me' : 'rem_them', { who: esc(who), amt: rupees(e.left), date: esc(e.due_label) })
       : `${esc(who)}: “${esc(e.note || '')}” · ${esc(e.due_label)}`;
-    const when = e.days_left > 0 ? tr('rem_left', { n: e.days_left }) : e.days_left === 0 ? tr('rem_today') : tr('rem_late', { n: -e.days_left });
+    const when = leftText(e.days_left);
     return `<div class="rem ${e.days_left < 0 ? 'late' : ''}"><span>${line}</span><small>${when}</small></div>`;
   }).join('');
   $('ask-box').innerHTML = `<button class="speaker" id="ask-speak" aria-label="${tr('speak')}">🔊</button>
@@ -67,8 +70,8 @@ function askBox(d) {
     ${rems ? `<div class="rems"><b>⏳ ${tr('rem_head')}</b>${rems}</div>` : ''}
     <div class="acts"><button class="btn saffron hd" id="ask-voice">🎤 ${tr('ask_voice')}</button>
       <button class="btn hd" id="ask-type">⌨ ${tr('ask_type')}</button></div>`;
-  const remSay = (d.reminders || []).map((e) => (['lent', 'borrowed'].includes(e.type)
-    ? tr(e.type === 'borrowed' ? 'rem_me' : 'rem_them', { who: e.customer_name, amt: rupees(e.amount), date: e.due_label })
+  const remSay = (d.reminders || []).map((e) => (['credit', 'lent', 'borrowed'].includes(e.type)
+    ? tr(e.type === 'borrowed' ? 'rem_me' : 'rem_them', { who: e.customer_name, amt: rupees(e.left), date: e.due_label })
     : `${e.customer_name}: ${e.note || ''}, ${e.due_label}`)).join('. ');
   const full = say.replace(tr('greet_q'), '') + (remSay ? remSay + '. ' : '') + tr('greet_q');
   $('ask-speak').onclick = () => voice.speak(full);
@@ -110,15 +113,24 @@ async function loadTxn(fresh) {
 
 async function refreshLedger() {
   const q = $('search').value.trim();
-  const d = await api(`/api/customers?sort=${sort}&q=${encodeURIComponent(q)}`);
-  const old = d.customers.filter((c) => c.days > 30).length;
-  $('sort-old').textContent = `${tr('sort_old')} · ${old}`;
+  const d = await api(`/api/customers?sort=${sort}&q=${encodeURIComponent(q)}&lang=${lang}`);
   $('ledger-meta').textContent = `${d.count} ${tr('customers')} · ₹${rupees(d.total)} ${tr('to_get')}`
     + (d.payable ? ` · ₹${rupees(d.payable)} ${tr('to_give')}` : '');
-  $('ledger-table').innerHTML = `<div class="thead"><span>${tr('th_customer')}</span><span>${tr('th_days')}</span><span>${tr('th_due')}</span></div>` +
-    d.customers.map((c) => `<div class="trow ${c.days > 30 ? 'old' : ''}" data-id="${c.id}" role="button" tabindex="0">
-      <span>${esc(c.name)}${c.tag ? ' · ' + esc(c.tag) : ''}</span><span class="d">${c.days}</span>
-      <span class="b ${c.balance < 0 ? 'owe' : c.balance === 0 ? 'zero' : ''}">${c.balance < 0 ? tr('to_give') + ' ' + rupees(-c.balance) : rupees(c.balance)}</span></div>`).join('');
+  const open = d.customers.filter((c) => c.status === 'open'), late = d.customers.filter((c) => c.status === 'late');
+  $('n-open').textContent = open.length; $('n-late').textContent = late.length; $('n-all').textContent = d.customers.length;
+  const tab = q ? 'all' : ltab;                           // a search looks in every tab
+  document.querySelectorAll('#ltabs button').forEach((b) => {
+    b.classList.toggle('on', b.dataset.ltab === tab);
+    b.setAttribute('aria-selected', b.dataset.ltab === tab);
+  });
+  const list = tab === 'all' ? d.customers : tab === 'late' ? late : open;
+  const days = (c) => (c.status === 'settled' ? '' : c.days_left != null ? `${leftText(c.days_left)}<small>${esc(c.due_label)}</small>`
+    : c.status === 'late' ? tr('old_days', { n: c.days }) : `<i>${tr('no_date')}</i>`);
+  $('ledger-table').innerHTML = `<div class="thead"><span>${tr('th_customer')}</span><span>${tr('th_days')}</span><span>${tr('th_due')}</span></div>`
+    + (list.map((c) => `<div class="trow ${c.status === 'late' ? 'old' : ''}" data-id="${c.id}" role="button" tabindex="0">
+      <span>${esc(c.name)}${c.tag ? ' · ' + esc(c.tag) : ''}</span><span class="d">${days(c)}</span>
+      <span class="b ${c.balance < 0 ? 'owe' : c.balance === 0 ? 'zero' : ''}">${c.balance < 0 ? `<small>${tr('to_give')}</small>` : ''}${rupees(Math.abs(c.balance))}</span></div>`).join('')
+      || `<div class="row muted">${tr(tab === 'late' ? 'lt_none_late' : tab === 'open' ? 'lt_none_open' : 'none_yet')}</div>`);
 }
 
 // ---- drafts kept when offline or parked with "ruko" -----------------------------
@@ -163,6 +175,10 @@ function bind() {
     },
   });
   $('btn-settings').onclick = () => { view('settings'); showSettings(cfg, { onSaved: start, toast, view, me }); };
+  $('ltabs').onclick = (e) => {
+    const b = e.target.closest('[data-ltab]');
+    if (b) { ltab = b.dataset.ltab; $('search').value = ''; refreshLedger(); }
+  };
   $('sort').onclick = (e) => {
     const b = e.target.closest('[data-sort]');
     if (!b) return;

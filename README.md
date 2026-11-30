@@ -69,7 +69,8 @@ The LLM never decides money on its own: an amount it returns is used only if tha
 - **Reminders start at two-thirds of the time** (a 1-month loan from day 20) and show in the question box until what came back after it covers it: *"वर्मा जी को ₹1,000 5 दिसंबर तक लौटाने हैं · 5 दिन बाकी"*, late ones in red.
 - **Every transaction, on its own page.** The Counter shows only the last 5; **लेन-देन** (the middle tab, or *सभी देखें*) lists all of them by day (*आज, कल, 28 नव॰*), 40 at a time, filtered by kind. Every row says its day as well as its time.
 - **A name alone starts an entry**: *"Arnold"* asks whether he is a new customer, then the amount and the kind; when the app asks *"किसका?"*, a new name works too. When a sentence isn't understood, the reply shows how to say it.
-- **English says what happened**: *given (udhaar)*, *received*, *to collect*, *to pay*, never "credit", which many read as money already received.
+- **Whole sentences, not labels**: *"You gave Arnold ₹1,000 on udhaar, to be returned by 30 Dec. Arnold now owes you ₹1,000. Is this right?"* English never says "credit", which many read as money already received (`khata/sentences.py`).
+- **Days left**: the Ledger counts down to each return date (30 days left, 29, … today, 2 days late). Once the date passes, the customer moves from **On time** to the **Overdue** tab. With no date, a balance is overdue after 30 days. A repayment closes the nearest date first.
 - **Several entries at once** still work with all of this: *"गोपाल जी 340 उधार, कल वर्मा जी ने 500 दिए, जोशी जी को 1000 नकद उधार दिए"* gives three read-backs, the second dated yesterday, the third asking when the loan comes back.
 - **Signs out after 3 minutes without use.** A shop phone lies on the counter; after three quiet minutes the khata locks and the login screen says why. A conversation in progress counts as use.
 
@@ -199,7 +200,7 @@ web/                   the phone app (plain JS modules, no build)
   js/login.js            log in, create a khata, the one-tap demo shop
   js/i18n.js             language picker; loads js/lang/<code>.js (labels, item names, demo sentences)
   js/landing.js          the landing page in the chosen language (texts in js/landing-text.js)
-tests/                 252 tests (pytest), no network, no keys
+tests/                 274 tests (pytest), no network, no keys
 scripts/https.sh       https for testing on a phone
 docs/                  plan, research, technical notes, architecture, submission checklist
 design/                the 12 screen designs and the flow diagram (PNG + source)
@@ -239,7 +240,7 @@ pip install pytest
 python -m pytest -q
 ```
 
-252 tests, offline and without keys:
+274 tests, offline and without keys:
 
 - **Numbers:** 25 spoken forms in three scripts, the shop fractions, glued words, "never add neighbours", sounds-alike words, amounts in Hindi and English words, Indian digit grouping.
 - **Understanding:** every mistake we found in other voice-khata builds while researching (docs/TECH_NOTES.md §10.4): *"Suresh ne 1000 diya"* is a payment; *"2 kilo atta, 340"* is ₹340; no amount means ask; no direction means ask.

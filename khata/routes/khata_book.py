@@ -27,7 +27,8 @@ def customers(request: Request, sort: str = "due", q: str = "", lang: str = "hi"
     ledger = current_shop(request).ledger
     rows = ledger.rows(sort, q.strip()[:60])
     return {"customers": [{"id": c["id"], "name": name_of(c, lang), "tag": tag_of(c, lang),
-                           "balance": c["balance"], "days": c["days"]} for c in rows],
+                           "balance": c["balance"], "days": c["days"], "status": c["status"],
+                           "days_left": c["days_left"], "due_label": date_label(c["due_at"], lang)} for c in rows],
             "total": ledger.total_outstanding(), "payable": ledger.total_payable(), "count": len(rows)}
 
 
@@ -39,11 +40,13 @@ def customer(cid: int, request: Request, lang: str = "hi"):
     if not c:
         raise HTTPException(404, "no such customer")
     oldest = ledger.oldest_unpaid(cid) if c["balance"] > 0 else None
+    due = next((e for e in ledger.open_dues() if e["customer_id"] == cid), None)
     phone = c.get("phone") or ""
     return {"customer": {"id": c["id"], "name": name_of(c, lang), "tag": tag_of(c, lang),
                          "balance": c["balance"], "phone_masked": (phone[:2] + "•••••" + phone[-3:]) if phone else None,
                          "consent_at": c["sms_consent_at"]},
             "oldest": oldest, "oldest_label": date_label(oldest, lang),
+            "due_label": date_label(due["due_at"], lang) if due else None, "days_left": due["days_left"] if due else None,
             "entries": [entry_view(e, lang) for e in ledger.entries_for(cid)]}
 
 
