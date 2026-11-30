@@ -9,6 +9,7 @@ import { dayWord, entryRow } from './screens.js';
 import { showCustomer } from './customer.js';
 import { showSettings } from './settings.js';
 import { showLogin } from './login.js';
+import * as idle from './idle.js';
 
 const $ = (id) => document.getElementById(id);
 let cfg = null, ltab = 'open', sort = 'due', searchTimer = null;
@@ -264,8 +265,12 @@ function openCustomer(id) {
 // Who is logged in decides whose khata this is. Logged out: the login screen
 // (with the one-tap demo shop). /app?demo goes straight into the demo shop.
 async function start() {
+  if (idle.freshOpen()) await idle.signOut();        // opened again: never still logged in
   try {
-    me = await api('/api/auth/me');
+    const who = await api('/api/auth/me');
+    if (idle.stale()) return idleOut();               // left open or closed for more than 3 minutes
+    me = who;
+    idle.touch();
   } catch (err) {
     if (err.status !== 401) throw err;
     if (new URLSearchParams(location.search).has('demo')) {
@@ -293,6 +298,7 @@ async function start() {
 }
 
 function loggedIn() {
+  idle.entered();
   history.replaceState(null, '', '/app');
   start();
 }
@@ -312,19 +318,25 @@ function loggedOut() {
 }
 window.addEventListener('khata-logout', loggedOut);
 
-// ---- sign out after 3 minutes without use ----------------------------------------------
-// A shop phone lies on the counter; anyone could pick it up. Touch, typing or a
-// conversation counts as use. Three quiet minutes lock the khata.
-const IDLE_MS = 3 * 60 * 1000;
-let lastUse = Date.now();
-for (const ev of ['pointerdown', 'keydown', 'touchstart', 'wheel']) window.addEventListener(ev, () => { lastUse = Date.now(); }, { passive: true });
-window.addEventListener('khata-activity', () => { lastUse = Date.now(); });
-setInterval(async () => {
-  if (!me || Date.now() - lastUse < IDLE_MS || !$('talk').hidden) return;
-  try { await api('/api/auth/logout', { method: 'POST' }); } catch { /* offline: lock the screen anyway */ }
-  window.dispatchEvent(new Event('khata-logout'));
-  toast(tr('idle_out'));
-}, 15000);
+// ---- signed out after 3 minutes without use: back to the home page -----------------------
+// Touch, typing or a conversation counts as use. A half-finished entry is dropped, never saved.
+let leaving = false;
+async function idleOut() {
+  if (leaving) return;
+  leaving = true;
+  document.body.style.visibility = 'hidden';         // nothing to read or tap while leaving
+  voice.stopHandsFree();
+  voice.stopSpeaking();
+  await idle.signOut();
+  location.replace('/?timeout');
+}
+const used = () => { if (me && idle.stale()) idleOut(); else if (me && !leaving) idle.touch(); };
+for (const ev of ['pointerdown', 'keydown', 'touchstart', 'wheel']) window.addEventListener(ev, used, { passive: true, capture: true });
+window.addEventListener('khata-activity', used);
+const checkIdle = () => { if (me && idle.stale()) idleOut(); };
+setInterval(checkIdle, 5000);
+document.addEventListener('visibilitychange', checkIdle);   // the phone woke up
+window.addEventListener('pageshow', checkIdle);
 
 bind();
 start().catch((err) => toast('Server: ' + err.message));

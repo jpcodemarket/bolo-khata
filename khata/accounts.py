@@ -26,7 +26,7 @@ from .ledger import Ledger, now
 from .seed import seed
 
 COOKIE = "khata_login"
-LOGIN_DAYS = 30
+LOGIN_HOURS = 12         # the cookie also ends when the browser closes
 MAX_TRIES, LOCK_SECONDS = 5, 600
 DEMO = "demo"
 
@@ -150,7 +150,7 @@ class Accounts:
         with self.lock:
             self.db.execute("DELETE FROM logins WHERE expires < ?", (time.time(),))
             self.db.execute("INSERT INTO logins (token, account_id, expires) VALUES (?, ?, ?)",
-                            (hashlib.sha256(token.encode()).hexdigest(), account_id, time.time() + LOGIN_DAYS * 86400))
+                            (hashlib.sha256(token.encode()).hexdigest(), account_id, time.time() + LOGIN_HOURS * 3600))
             self.db.commit()
         return token
 

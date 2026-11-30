@@ -113,7 +113,7 @@ export default {
   "see_all": "See all",
   "today_word": "Today",
   "yesterday_word": "Yesterday",
-  "idle_out": "You were away for 3 minutes, so your khata was locked.",
+  "idle_out": "You were away for 3 minutes, so you have been logged out.",
   "all_kinds": "All",
   "due_when": "By which date?",
   "ai_badge": "AI helped",

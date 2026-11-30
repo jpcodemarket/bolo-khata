@@ -4,7 +4,7 @@ from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
 
 from .. import langs
-from ..accounts import COOKIE, DEMO, LOGIN_DAYS, AuthError, Shop
+from ..accounts import COOKIE, DEMO, AuthError, Shop
 
 router = APIRouter()
 
@@ -27,7 +27,7 @@ def current_shop(request: Request) -> Shop:
 def _logged_in(request: Request, token: str, account: dict | None = None) -> JSONResponse:
     acc = account or request.app.state.accounts.account(token)
     res = JSONResponse(_me(request, acc))
-    res.set_cookie(COOKIE, token, max_age=LOGIN_DAYS * 86400, httponly=True, samesite="lax",
+    res.set_cookie(COOKIE, token, httponly=True, samesite="lax",
                    secure=request.url.scheme == "https", path="/")
     return res
 

@@ -120,7 +120,7 @@ export default {
   see_all: "બધું જુઓ",
   today_word: "આજે",
   yesterday_word: "ગઈકાલે",
-  idle_out: "3 મિનિટથી કંઈ થયું નથી. સલામતી માટે ખાતું બંધ કર્યું.",
+  idle_out: "3 મિનિટથી કંઈ થયું નથી, તેથી તમને લૉગ આઉટ કર્યા.",
   all_kinds: "બધું",
   ai_badge: "AI એ સમજ્યું",
   ai_badge_tip: "Sarvam AI એ આ વાક્ય સમજવામાં મદદ કરી. રકમ એ જ છે જે બોલાઈ.",

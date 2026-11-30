@@ -105,3 +105,13 @@ def test_get_started_checks_the_number_first(app):
     c.post("/api/auth/signup", json={"phone": "9826066666", "pin": "1357"})
     assert TestClient(app).post("/api/auth/check", json={"phone": "+91 98260 66666"}).json() == {"exists": True}
     assert c.post("/api/auth/check", json={"phone": "123"}).status_code == 400
+
+
+def test_login_cookie_ends_with_the_browser(tmp_path, monkeypatch):
+    """Opened again, the app is never still logged in: the cookie has no lifetime of its own."""
+    from fastapi.testclient import TestClient
+    from khata.main import create_app
+    monkeypatch.setenv("DATA_DIR", str(tmp_path))
+    res = TestClient(create_app()).post("/api/auth/demo")
+    cookie = res.headers["set-cookie"].lower()
+    assert "max-age" not in cookie and "expires" not in cookie and "httponly" in cookie

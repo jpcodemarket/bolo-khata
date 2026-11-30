@@ -14,7 +14,7 @@ The shopkeeper says *"Sharma ji ko do kilo atta aur ek tel, 340 udhaar"* while w
 docker compose up --build
 ```
 
-Open **http://localhost:8000**. The home page comes first: **शुरू करें / Get started** leads to the mobile number and PIN; **या पहले डेमो दुकान देखिए** opens the demo shop, *Gupta Kirana, Indore*, with 12 customers and six weeks of entries, with no number and no PIN. A logged-in phone sees **मेरा खाता खोलें** instead.
+Open **http://localhost:8000**. The home page comes first: **शुरू करें / Get started** leads to the mobile number and PIN; **या पहले डेमो दुकान देखिए** opens the demo shop, *Gupta Kirana, Indore*, with 12 customers and six weeks of entries, with no number and no PIN.
 
 - **Get started → your own khata:** the home page's **शुरू करें** button asks for the **mobile number** (step 1), then the **4-digit PIN** (step 2): a known number enters its PIN, a new number creates one and gets an empty khata of its own, then a short shop setup. Each shop's ledger and voice recordings are kept apart: one shop's login can never open another's. The demo shop stays one tap away on both screens.
 
@@ -72,7 +72,7 @@ The LLM never decides money on its own: an amount it returns is used only if tha
 - **Whole sentences, not labels**: *"You gave Arnold ₹1,000 on udhaar, to be returned by 30 Dec. Arnold now owes you ₹1,000. Is this right?"* English never says "credit", which many read as money already received (`khata/sentences.py`).
 - **Days left**: the Ledger counts down to each return date (30 days left, 29, … today, 2 days late). Once the date passes, the customer moves from **On time** to the **Overdue** tab. With no date, a balance is overdue after 30 days. A repayment closes the nearest date first.
 - **Several entries at once** still work with all of this: *"गोपाल जी 340 उधार, कल वर्मा जी ने 500 दिए, जोशी जी को 1000 नकद उधार दिए"* gives three read-backs, the second dated yesterday, the third asking when the loan comes back.
-- **Signs out after 3 minutes without use.** A shop phone lies on the counter; after three quiet minutes the khata locks and the login screen says why. A conversation in progress counts as use.
+- **Signs out after 3 minutes without use.** A shop phone lies on the counter; after three quiet minutes the app logs out and goes to the home page, which says why. Closing the tab or the phone sleeping counts too; a half-finished entry is dropped, never saved. Opening the app again always starts logged out; only a refresh of the same tab stays in.
 
 ## A day at the counter
 
@@ -200,7 +200,7 @@ web/                   the phone app (plain JS modules, no build)
   js/login.js            log in, create a khata, the one-tap demo shop
   js/i18n.js             language picker; loads js/lang/<code>.js (labels, item names, demo sentences)
   js/landing.js          the landing page in the chosen language (texts in js/landing-text.js)
-tests/                 274 tests (pytest), no network, no keys
+tests/                 275 tests (pytest), no network, no keys
 scripts/https.sh       https for testing on a phone
 docs/                  plan, research, technical notes, architecture, submission checklist
 design/                the 12 screen designs and the flow diagram (PNG + source)
@@ -214,7 +214,7 @@ Every code file starts with a comment saying what it does and why, and none is l
 |---|---|
 | `GET /` · `GET /app` | The landing page · the app |
 | `POST /api/auth/check` `{ phone }` | Get started, step 1: is this number a shop already? (then enter PIN, else create one) |
-| `POST /api/auth/login` · `/signup` `{ phone, pin, lang? }` | Log in or create a shop; sets an HttpOnly cookie (30 days) |
+| `POST /api/auth/login` · `/signup` `{ phone, pin, lang? }` | Log in or create a shop; sets an HttpOnly session cookie |
 | `POST /api/auth/demo` · `/logout` · `GET /api/auth/me` | The demo shop, log out, who is logged in. Every other `/api/` call needs a login (401 otherwise) |
 | `GET /api/config` | Shop, live voice engines, customer names |
 | `POST /api/session` | Start a conversation `{ lang }` |
@@ -240,7 +240,7 @@ pip install pytest
 python -m pytest -q
 ```
 
-274 tests, offline and without keys:
+275 tests, offline and without keys:
 
 - **Numbers:** 25 spoken forms in three scripts, the shop fractions, glued words, "never add neighbours", sounds-alike words, amounts in Hindi and English words, Indian digit grouping.
 - **Understanding:** every mistake we found in other voice-khata builds while researching (docs/TECH_NOTES.md §10.4): *"Suresh ne 1000 diya"* is a payment; *"2 kilo atta, 340"* is ₹340; no amount means ask; no direction means ask.
