@@ -98,6 +98,9 @@ def native_name(text: str | None, count: int = 0) -> str | None:
     """"सुरेश ने 1000 दिया" -> "सुरेश": a new customer's name as it was said, in its own script.
     Without a marker word (Kannada, Bengali), the first `count` words, when they are Indic."""
     text = re.sub(r"^\s*(?:मैंने|मैने|मैं|हमने|मी|आम्ही|મેં|હું|আমি|ನಾನು)\s+", "", text or "")   # "I" is not the name
+    text = re.sub(r"^\s*(?:(?:उसका|उनका|इसका|इनका|मेरा)\s+)?(?:नाम\s+(?:है\s+)?)?(?:(?:यह|ये|वो|वह)\s+(?:है\s+|हैं\s+)?)?",
+                  "", text)                                                                  # "उसका नाम", "ये"
+    text = re.sub(r"^(\S+(?:\s+\S+)?)\s+(?:है|हैं)(?=\s*(?:[,।]|$))", r"\1", text.strip())  # "अर्नोल्ड है"
     m = _NATIVE_NAME.match(text + " ")
     if m:
         return m.group(1)
@@ -120,10 +123,37 @@ def as_said(name: str | None, text: str | None) -> str | None:
     return name
 
 
+# Words said before a name that are not part of it: "It's Arnold", "this is Arnold",
+# "naam Arnold hai", "uska naam Arnold". Folded token lists, longest first.
+_LEAD_INS = sorted(([fold(w) for w in p.split()] for p in (
+    "it s", "its", "it is", "this is", "that is", "he is", "she is", "they are", "name is", "the name is",
+    "his name is", "her name is", "their name is", "customer is", "the customer is", "it s for", "for",
+    "naam", "nam", "mera naam", "uska naam", "uske naam", "usaka naam", "unka naam", "unaka naam",
+    "iska naam", "isaka naam", "inka naam", "naam hai", "ye", "yeh", "yah", "ye hai", "yeh hai", "vo", "voh", "wo")),
+    key=len, reverse=True)
+_TAIL = {fold(w) for w in ("hai", "he", "hain", "is", "please")}
+
+
+def strip_lead_in(toks: list[str]) -> list[str]:
+    """"it s arnold" -> "arnold"; "uska nam arnold hai" -> "arnold". Never empties the list."""
+    out, changed = list(toks), True
+    while changed:
+        changed = False
+        for lead in _LEAD_INS:
+            if len(out) > len(lead) and out[:len(lead)] == lead and out[len(lead)].isalpha():
+                out, changed = out[len(lead):], True
+                break
+    cut = next((i for i, t in enumerate(out) if not t.isalpha()), len(out))
+    while 1 < cut and out[cut - 1] in _TAIL:          # "Arnold hai", "Arnold hai, 500"
+        out, cut = out[:cut - 1] + out[cut:], cut - 1
+    return out
+
+
 def guess_new_name(toks: list[str]) -> str | None:
     """No known customer: the words before "ne/ko/ka" are a new name ("Ramesh ji ko ...")."""
     from .numbers import find_numbers          # here to avoid an import loop
     from .words import words as vocab
+    toks = strip_lead_in(toks)
     words = []
     markers = ["ko", "ne", "ka", "ki", "ke"] + [m for c in ("to", "from") for m in vocab(c)] + ["chi", "cha", "nu"]
     for marker in markers:

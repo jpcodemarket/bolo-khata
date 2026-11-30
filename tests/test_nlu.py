@@ -95,3 +95,22 @@ def test_spelling_and_script_variants():
 def test_new_name_guess():
     assert names.guess_new_name(tokens("Ramesh ji ko 500 udhaar")) == "Ramesh ji"
     assert names.guess_new_name(tokens("Suresh ne 1000 diya")) == "Suresh"
+
+
+@pytest.mark.parametrize("said", ["It's Arnold", "Its Arnold", "It is Arnold", "This is Arnold", "Arnold hai",
+                                  "uska naam Arnold hai", "naam Arnold", "For Arnold", "It's Arnold, 500 udhaar",
+                                  "Its Arnold ko 500 udhaar", "यह अर्नोल्ड है", "उसका नाम अर्नोल्ड है"])
+def test_lead_in_words_are_not_the_name(said):
+    """"It's Arnold" is Arnold, not "It S Arnold"."""
+    assert names.guess_new_name(nlu.parse(said).toks) == "Arnold"
+
+
+def test_answering_who_with_its_arnold():
+    from khata.dialog import Session
+    from khata.ledger import Ledger
+    from khata.seed import seed
+    led = Ledger(":memory:")
+    seed(led)
+    s = Session(led, "en")
+    s.handle("I gave 1000")
+    assert "Arnold?" in s.handle("It's Arnold")["say"] and s.draft.new_name == "Arnold"
