@@ -359,7 +359,7 @@ sec("Product");
     { text: "Khata book: ", options: { bold: true } }, { text: "customers by amount due or by age; 30+ days highlighted; search by voice.", options: { breakLine: true } },
     { text: "Customer page: ", options: { bold: true } }, { text: "every entry with ▶ its voice, the words heard, corrections and reversals.", options: { breakLine: true } },
     { text: "Messages: ", options: { bold: true } }, { text: "WhatsApp or SMS receipts and reminders with a UPI link and QR for the exact amount.", options: { breakLine: true } },
-    { text: "Voice: ", options: { bold: true } }, { text: "phone's own recogniser in the chosen language; Wispr Flow and Sarvam when keys are set.", options: { breakLine: true } },
+    { text: "Voice: ", options: { bold: true } }, { text: "phone's own recogniser in the chosen language; Sarvam when its key is set.", options: { breakLine: true } },
     { text: "Data rights: ", options: { bold: true } }, { text: "CSV export, delete everything, voice deleted after 180 days." },
   ], { x: 4.7, y: 1.5, w: 8.0, h: 5.1, fontSize: 14, paraSpaceAfter: 7 });
 }
@@ -488,7 +488,7 @@ sec("Product");
 {
   const s = content("How a sentence becomes an entry");
   const boxes = [
-    ["Phone", "Browser recogniser, or WAV to Wispr / Sarvam. Recording kept as proof."],
+    ["Phone", "Browser recogniser, or WAV to Sarvam. Recording kept as proof."],
     ["Normalise", "Gujarati, Bengali, Kannada → Devanagari → Latin; spellings folded."],
     ["Understand", "Each language's own number and shop words; to/by markers; amount vs quantity."],
     ["Customer", "Fuzzy names, honorifics, \"gali 4 wale\"; ties are asked."],
@@ -590,7 +590,6 @@ sec("Market");
   const rows = [
     [{ text: "Dependency", options: head }, { text: "Used for", options: head }, { text: "Cost", options: head }, { text: "Risk and fallback", options: head }],
     ["Phone's own speech (Chrome, Edge)", "Listening and speaking by default", "Free", "Quality varies by phone and noise → read-back, tap and type always available"],
-    ["Wispr Flow API", "Better listening; names as dictionary", "Per use; access needs approval", "Not yet approved → falls back to Sarvam, then the phone"],
     ["Sarvam (saaras, bulbul, 105b LLM)", "Hinglish listening; voice; messy sentences", "Per use (see Sarvam pricing)", "Outage → phone's own voice; keys stay on the server"],
     ["WhatsApp / SMS links", "Receipts and reminders", "Free; from his own phone", "No DLT needed; a gateway later needs DLT templates"],
     ["UPI deep link + QR (NPCI format)", "Customer pays from own UPI app", "Free; we never hold money", "Apps handle links unevenly → QR and UPI ID also shown"],
@@ -598,7 +597,7 @@ sec("Market");
   ];
   s.addTable(rows, { x: 0.6, y: 1.5, w: 12.1, colW: [2.9, 2.9, 2.5, 3.8], fontSize: 13, color: C.text1, fontFace: THEME.bodyFontFace,
     border: { type: "solid", pt: 1, color: "D9D2BF" }, rowH: 0.66, valign: "middle", margin: 0.08 });
-  text(s, "No lock-in: each voice provider is one optional key. With none set, the whole product still works.", { x: 0.6, y: 6.35, w: 12.1, h: 0.4, fontSize: 14, bold: true });
+  text(s, "No lock-in: Sarvam is one optional key. With it unset, the whole product still works.", { x: 0.6, y: 5.75, w: 12.1, h: 0.4, fontSize: 14, bold: true });
 }
 
 // ---- 12. Rules ---------------------------------------------------------------------------------------
@@ -662,7 +661,7 @@ sec("Launch");
     { text: "Real shopkeepers in Indore finishing entries unaided, on video.", options: { bullet: true, breakLine: true } },
     { text: "Native speakers review the Marathi, Gujarati, Bengali and Kannada words; then more of the 22 languages.", options: { bullet: true, breakLine: true } },
     { text: "OTP and \"forgot PIN\"; ledger encrypted on the phone.", options: { bullet: true, breakLine: true } },
-    { text: "Wispr Flow with a real key; compare accuracy against the phone's recogniser on shop noise.", options: { bullet: true, breakLine: true } },
+    { text: "Compare Sarvam's accuracy against the phone's recogniser on real shop noise.", options: { bullet: true, breakLine: true } },
     { text: "WhatsApp voice notes as a second way in.", options: { bullet: true } },
   ], { x: 7.1, y: 2.3, w: 5.3, h: 4.0, fontSize: 13, paraSpaceAfter: 6 });
 }
@@ -674,7 +673,7 @@ sec("Launch");
     ["Ledger on the server", "One SQLite file per shop. The encrypted ledger on the phone is planned, not built."],
     ["PIN, not OTP", "OTP needs an SMS gateway and keys. Five wrong PINs lock for 10 minutes; \"forgot PIN\" comes next."],
     ["Offline keeps drafts", "It opens offline and keeps what was said as a draft; understanding waits for the network."],
-    ["Voice depends on the engine", "The phone's recogniser varies with phone and noise. Wispr Flow is untested with a real key."],
+    ["Voice depends on the engine", "The phone's recogniser varies with phone and noise. Sarvam is better at Hinglish but needs a key and the network."],
     ["Four languages unreviewed", "Marathi, Gujarati, Bengali and Kannada are tested by rule, not yet by native-speaking shopkeepers."],
     ["Free hosting resets", "The Render demo has no disk, so entries vanish on restart. A disk at /app/runtime keeps them."],
   ];
