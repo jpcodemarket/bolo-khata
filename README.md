@@ -123,11 +123,13 @@ Phones allow the microphone only on https pages. On the computer:
 
 It prints an address like `https://192.168.1.5:8443`. Open it on a phone on the same Wi-Fi, tap **Advanced → Proceed** once (the certificate was made on your computer), and allow the microphone. The certificate is kept in `runtime/certs/` and never committed. If the phone can't connect, allow port 8443 in the computer's firewall.
 
-### Settings (all optional)
+### On Render
 
-On Render: new Web Service from this repository, Docker, free plan, health check `/healthz`, and
+New Web Service from this repository, Docker, free plan, health check `/healthz`, and
 `FORWARDED_ALLOW_IPS=*` (or use `render.yaml` as a Blueprint). The free plan has no disk, so entries are
 lost on every restart; mount a disk at `/app/runtime` to keep them.
+
+### Settings (all optional)
 
 Copy `.env.example` to `.env`, or set these in the environment. Docker Compose passes them through.
 
