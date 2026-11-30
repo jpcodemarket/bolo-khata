@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<title>Read-back</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&amp;family=Hind:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0}
+.scr{width:390px;height:844px;box-sizing:border-box;position:relative;overflow:hidden;font-family:'Hind',system-ui,sans-serif;color:#1B2A4A;background:#FFFBEF;font-variant-numeric:tabular-nums}
+.paper{position:absolute;inset:0;background-image:repeating-linear-gradient(180deg,transparent 0 31px,rgba(37,99,235,.08) 31px 32px)}
+.margin{position:absolute;top:0;bottom:0;left:12px;width:2px;background:rgba(229,72,77,.35)}
+.hd{font-family:'Baloo 2',sans-serif}
+.slip{background:#FFFFFF;border:2px solid #1B2A4A;border-radius:14px;box-shadow:5px 5px 0 #1B2A4A}
+.dg{font-family:'Baloo 2',sans-serif;width:46px;height:56px;border:2px solid #1B2A4A;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:32px;font-weight:800;color:#B42318;background:#FFFBEF}
+.line{display:flex;font-size:15px;padding:5px 0;border-bottom:1.5px dashed #D9D2BF}
+.btn{border:3px solid #1B2A4A;border-radius:16px;box-shadow:5px 5px 0 #1B2A4A;font:inherit;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:10px}
+.muted{color:#5B6478}
+</style>
+</helmet>
+<div class="scr">
+<div class="paper"></div><div class="margin"></div>
+<div style="position: relative; height: 100%; box-sizing: border-box; padding: 56px 20px 30px 26px; display: flex; flex-direction: column; gap: 14px">
+
+<div style="display: flex; flex-direction: column; gap: 2px">
+<span class="hd" style="font-size: 30px; font-weight: 800">ठीक है?</span>
+<span class="muted" style="font-size: 15px">"Sharma ji, 340 उधार. कुल बाकी 1,240. ठीक है?"</span>
+</div>
+
+<div class="slip" style="padding: 16px 18px; display: flex; flex-direction: column; gap: 10px">
+<div style="display: flex; align-items: center; gap: 10px">
+<span style="display: flex; flex-direction: column; line-height: 1.2; flex-grow: 1"><span class="hd" style="font-size: 20px; font-weight: 800">Sharma ji</span><span class="muted" style="font-size: 14px">गली 4 वाले</span></span>
+<span class="hd" style="padding: 4px 12px; border: 2px solid #B42318; border-radius: 10px; color: #B42318; font-weight: 800; font-size: 16px; transform: rotate(-4deg)">उधार</span>
+</div>
+
+<div style="display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 8px 0 4px">
+<span class="hd" style="font-size: 74px; line-height: 1; font-weight: 800; color: #B42318">₹340</span>
+<span class="hd" style="font-size: 19px; font-weight: 700">तीन सौ चालीस</span>
+<div style="display: flex; gap: 8px; margin-top: 4px" aria-label="3 4 0"><span class="dg">3</span><span class="dg">4</span><span class="dg">0</span></div>
+</div>
+
+<div style="display: flex; flex-direction: column; padding-top: 4px">
+<div class="line"><span style="flex-grow: 1">Atta 2 kg</span><span class="muted">सामान</span></div>
+<div class="line"><span style="flex-grow: 1">Tel 1</span><span class="muted">सामान</span></div>
+<div class="line" style="border-bottom: none; font-weight: 700"><span style="flex-grow: 1">पहले ₹900 + ₹340</span><span class="hd" style="font-size: 18px; font-weight: 800">= ₹1,240</span></div>
+</div>
+</div>
+
+<div style="flex-grow: 1"></div>
+<span class="muted" style="text-align: center; font-size: 14px; font-weight: 600">"हाँ" = सेव · "नहीं, 430" = सिर्फ़ रकम बदलेगी</span>
+<div style="display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 12px">
+<button class="btn" style="height: 70px; background: #067647; color: #FFFFFF"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span class="hd" style="font-size: 24px; font-weight: 800">हाँ, लिखो</span></button>
+<button class="btn" style="height: 70px; background: #FFFFFF; color: #1B2A4A"><span class="hd" style="font-size: 22px; font-weight: 800">नहीं</span></button>
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

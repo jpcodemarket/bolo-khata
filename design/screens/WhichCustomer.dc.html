@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<title>Which customer</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&amp;family=Hind:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0}
+.scr{width:390px;height:844px;box-sizing:border-box;position:relative;overflow:hidden;font-family:'Hind',system-ui,sans-serif;color:#1B2A4A;background:#FFFBEF;font-variant-numeric:tabular-nums}
+.paper{position:absolute;inset:0;background-image:repeating-linear-gradient(180deg,transparent 0 31px,rgba(37,99,235,.08) 31px 32px)}
+.margin{position:absolute;top:0;bottom:0;left:12px;width:2px;background:rgba(229,72,77,.35)}
+.hd{font-family:'Baloo 2',sans-serif}
+.pick{background:#FFFFFF;border:2px solid #1B2A4A;border-radius:14px;box-shadow:4px 4px 0 #1B2A4A;padding:14px;display:flex;align-items:center;gap:12px;text-align:left;font:inherit;color:#1B2A4A;cursor:pointer;width:100%;box-sizing:border-box}
+.num{font-family:'Baloo 2',sans-serif;width:44px;height:44px;flex-shrink:0;border:2px solid #1B2A4A;border-radius:10px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:22px}
+.muted{color:#5B6478}
+</style>
+</helmet>
+<div class="scr">
+<div class="paper"></div><div class="margin"></div>
+<div style="position: relative; height: 100%; box-sizing: border-box; padding: 56px 20px 30px 26px; display: flex; flex-direction: column; gap: 16px">
+
+<div style="display: flex; flex-direction: column; gap: 2px">
+<span class="hd" style="font-size: 28px; font-weight: 800">कौनसे शर्मा जी?</span>
+<span class="muted" style="font-size: 15px">"गली नंबर 4 वाले या मेडिकल वाले?" · नंबर या नाम बोलिए</span>
+</div>
+
+<button class="pick" style="background: #FEF3C7; box-shadow: 6px 6px 0 #1B2A4A">
+<span class="num" style="background: #F59E0B">1</span>
+<span style="flex-grow: 1; display: flex; flex-direction: column; line-height: 1.3">
+<span class="hd" style="font-size: 19px; font-weight: 800">Sharma ji · गली 4 वाले</span>
+<span class="muted" style="font-size: 14px">बाकी ₹900 · आखिरी: 24 Nov, जमा ₹500</span>
+</span>
+</button>
+
+<button class="pick">
+<span class="num">2</span>
+<span style="flex-grow: 1; display: flex; flex-direction: column; line-height: 1.3">
+<span class="hd" style="font-size: 19px; font-weight: 800">Sharma ji · मेडिकल वाले</span>
+<span class="muted" style="font-size: 14px">बाकी ₹2,450 · आखिरी: 26 Nov, ₹600</span>
+</span>
+</button>
+
+<button class="pick" style="border-style: dashed; box-shadow: none">
+<span class="num" style="border-style: dashed">+</span>
+<span style="flex-grow: 1; display: flex; flex-direction: column; line-height: 1.3">
+<span class="hd" style="font-size: 18px; font-weight: 800">नया ग्राहक: Sharma ji</span>
+<span class="muted" style="font-size: 14px">"फ़ोन नंबर बोलिए, या स्किप"</span>
+</span>
+</button>
+
+<div style="flex-grow: 1"></div>
+<div style="display: flex; align-items: center; gap: 14px">
+<button aria-label="Answer by voice" style="width: 84px; height: 72px; flex-shrink: 0; border: 3px solid #1B2A4A; border-radius: 18px; background: #F59E0B; box-shadow: 5px 5px 0 #1B2A4A; display: flex; align-items: center; justify-content: center; cursor: pointer; padding: 0; color: #1B2A4A"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/></svg></button>
+<div style="display: flex; flex-direction: column; line-height: 1.35">
+<span class="hd" style="font-size: 17px; font-weight: 800">"एक" या "गली 4 वाले"</span>
+<span class="muted" style="font-size: 14px">या कार्ड दबाइए</span>
+</div>
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

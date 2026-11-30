@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<title>Daily summary</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&amp;family=Hind:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0}
+.scr{width:390px;height:844px;box-sizing:border-box;position:relative;overflow:hidden;font-family:'Hind',system-ui,sans-serif;color:#1B2A4A;background:#FFFBEF;font-variant-numeric:tabular-nums}
+.paper{position:absolute;inset:0;background-image:repeating-linear-gradient(180deg,transparent 0 31px,rgba(37,99,235,.08) 31px 32px)}
+.margin{position:absolute;top:0;bottom:0;left:12px;width:2px;background:rgba(229,72,77,.35)}
+.hd{font-family:'Baloo 2',sans-serif}
+.card{background:#FFFFFF;border:2px solid #1B2A4A;border-radius:14px;box-shadow:4px 4px 0 #1B2A4A}
+.row{display:flex;align-items:center;gap:10px;padding:9px 14px;font-size:15px}
+.sep{border-top:1.5px dashed #D9D2BF;margin:0 14px}
+.muted{color:#5B6478}
+</style>
+</helmet>
+<div class="scr">
+<div class="paper"></div><div class="margin"></div>
+<div style="position: relative; height: 100%; box-sizing: border-box; padding: 56px 20px 30px 26px; display: flex; flex-direction: column; gap: 14px">
+
+<div style="display: flex; flex-direction: column; gap: 2px">
+<span class="hd" style="font-size: 30px; font-weight: 800">आज का हिसाब</span>
+<span class="muted" style="font-size: 15px">गुरुवार, 27 नवंबर · दुकान बंद होते समय सुनाया</span>
+</div>
+
+<div class="card" style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr))">
+<div style="padding: 14px; display: flex; flex-direction: column; gap: 0; border-right: 1.5px dashed #D9D2BF"><span class="muted" style="font-size: 13px; font-weight: 700">उधार दिया</span><span class="hd" style="font-size: 30px; font-weight: 800; color: #B42318">₹4,860</span><span class="muted" style="font-size: 13px">14 एंट्री</span></div>
+<div style="padding: 14px; display: flex; flex-direction: column; gap: 0"><span class="muted" style="font-size: 13px; font-weight: 700">जमा हुआ</span><span class="hd" style="font-size: 30px; font-weight: 800; color: #067647">₹3,200</span><span class="muted" style="font-size: 13px">6 भुगतान · 4 UPI</span></div>
+</div>
+
+<div class="card" style="padding: 12px 14px; display: flex; align-items: center; gap: 10px; background: #1B2A4A; color: #FFFBEF">
+<span style="flex-grow: 1; display: flex; flex-direction: column; line-height: 1.3"><span class="hd" style="font-size: 16px; font-weight: 800">कुल बाकी (सब ग्राहक)</span><span style="font-size: 13px; opacity: .85">कल से ₹1,660 ज़्यादा</span></span>
+<span class="hd" style="font-size: 26px; font-weight: 800">₹38,620</span>
+</div>
+
+<div class="card" style="border-color: #B54708; box-shadow: 4px 4px 0 #B54708">
+<div class="row"><span class="hd" style="font-size: 14px; font-weight: 800; color: #B54708">30 दिन से ज़्यादा बाकी · 3</span></div>
+<div class="sep"></div>
+<div class="row"><span style="flex-grow: 1; font-weight: 600">Sharma ji · मेडिकल वाले</span><span class="muted" style="font-size: 13px">40 दिन</span><span class="hd" style="font-weight: 800; color: #B42318; width: 64px; text-align: right">2,450</span></div>
+<div class="sep"></div>
+<div class="row"><span style="flex-grow: 1; font-weight: 600">Ramu bhaiya</span><span class="muted" style="font-size: 13px">36 दिन</span><span class="hd" style="font-weight: 800; color: #B42318; width: 64px; text-align: right">1,180</span></div>
+<div class="sep"></div>
+<div class="row"><span style="flex-grow: 1; font-weight: 600">Patel uncle</span><span class="muted" style="font-size: 13px">33 दिन</span><span class="hd" style="font-weight: 800; color: #B42318; width: 64px; text-align: right">760</span></div>
+</div>
+
+<div style="display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; border: 2px dashed #1B2A4A; border-radius: 12px; background: #FFFFFF">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1B2A4A" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink: 0; margin-top: 2px"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg>
+<span style="font-size: 14px; line-height: 1.5">आज 1 एंट्री सुधारी गई (Gopal ji 760 → 670)। आवाज़ और दोनों रकम सुरक्षित हैं।</span>
+</div>
+
+<div style="flex-grow: 1"></div>
+<span class="hd" style="text-align: center; font-size: 15px; font-weight: 600">"इन्हें याद दिलाओ" बोलिए · एक-एक करके</span>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<title>Listening</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&amp;family=Hind:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0}
+.scr{width:390px;height:844px;box-sizing:border-box;position:relative;overflow:hidden;font-family:'Hind',system-ui,sans-serif;color:#1B2A4A;background:#FFFBEF;font-variant-numeric:tabular-nums}
+.paper{position:absolute;inset:0;background-image:repeating-linear-gradient(180deg,transparent 0 31px,rgba(37,99,235,.08) 31px 32px)}
+.margin{position:absolute;top:0;bottom:0;left:12px;width:2px;background:rgba(229,72,77,.35)}
+.hd{font-family:'Baloo 2',sans-serif}
+.card{background:#FFFFFF;border:2px solid #1B2A4A;border-radius:14px;box-shadow:4px 4px 0 #1B2A4A}
+.muted{color:#5B6478}
+.chip{font-family:'Baloo 2',sans-serif;font-weight:700;font-size:14px;padding:4px 10px;border-radius:10px;border:2px solid #1B2A4A;background:#FFFFFF}
+.bar{width:12px;border-radius:3px;background:#1B2A4A;animation:wave 1s ease-in-out infinite}
+@keyframes wave{0%,100%{transform:scaleY(.4)}50%{transform:scaleY(1)}}
+@media (prefers-reduced-motion: reduce){.bar{animation:none}}
+</style>
+</helmet>
+<div class="scr">
+<div class="paper"></div><div class="margin"></div>
+<div style="position: relative; height: 100%; box-sizing: border-box; padding: 56px 20px 30px 26px; display: flex; flex-direction: column; gap: 16px">
+
+<div style="display: flex; align-items: center; gap: 10px">
+<span style="width: 12px; height: 12px; border-radius: 50%; background: #B42318; border: 2px solid #1B2A4A"></span>
+<span class="hd" style="font-size: 26px; font-weight: 800">सुन रहा हूँ…</span>
+</div>
+<span class="muted" style="font-size: 15px; margin-top: -10px">तौलते रहिए, बस बोलते रहिए।</span>
+
+<div class="card" style="padding: 16px; display: flex; flex-direction: column; gap: 12px; transform: rotate(-.6deg)">
+<span class="hd muted" style="font-size: 13px; font-weight: 700">आपने बोला</span>
+<p class="hd" style="margin: 0; font-size: 22px; line-height: 1.4; font-weight: 600">"Sharma ji ko do kilo atta aur ek tel, <span style="background: #FDE68A; padding: 0 4px; border-radius: 4px">teen sau chaalis</span> udhaar"</p>
+<div style="display: flex; flex-wrap: wrap; gap: 8px">
+<span class="chip">Sharma ji · 2 मिले</span>
+<span class="chip">atta 2kg · tel 1</span>
+<span class="chip" style="color: #B42318; border-color: #B42318">₹340 · उधार</span>
+</div>
+<div style="display: flex; align-items: center; gap: 8px; padding-top: 4px; border-top: 1.5px dashed #D9D2BF">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#067647" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+<span style="font-size: 14px; font-weight: 600; color: #05603A">शब्द "teen sau chaalis" = अंक "340" · मेल खाते हैं</span>
+</div>
+</div>
+
+<div style="flex-grow: 1; display: flex; align-items: center; justify-content: center">
+<button aria-label="Stop listening" style="width: 200px; height: 150px; border: 3px solid #1B2A4A; border-radius: 26px; background: #F59E0B; box-shadow: 0 0 0 #1B2A4A; transform: translate(7px,7px); display: flex; align-items: center; justify-content: center; gap: 8px; cursor: pointer; padding: 0">
+<span class="bar" style="height: 34px"></span><span class="bar" style="height: 60px; animation-delay: .15s"></span><span class="bar" style="height: 76px; animation-delay: .3s"></span><span class="bar" style="height: 52px; animation-delay: .45s"></span><span class="bar" style="height: 30px; animation-delay: .6s"></span>
+</button>
+</div>
+
+<span class="hd" style="text-align: center; font-size: 15px; font-weight: 600" >चुप होते ही अपने-आप रुक जाता है</span>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

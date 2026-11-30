@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#FFFBEF">
+<title>बोलो खाता · Bolo Khata</title>
+<meta name="description" content="Voice-first udhaar khata for kirana shops: say it, hear it back, save on haan.">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Baloo+Bhai+2:wght@500;700;800&family=Baloo+Da+2:wght@500;700;800&family=Baloo+Tamma+2:wght@500;700;800&family=Hind:wght@400;500;600;700&family=Hind+Vadodara:wght@400;600&family=Hind+Siliguri:wght@400;600&family=Noto+Sans+Kannada:wght@400;600&display=swap">
+<link rel="stylesheet" href="/css/app.css">
+</head>
+<body>
+<div class="margin-rule" aria-hidden="true"></div>
+<div class="app">
+
+  <header class="top">
+    <a class="logo" href="/?home" data-i18n-label="home" aria-label="होम">ख</a>
+    <div class="brand">
+      <h1 class="hd" data-i18n="app_name">बोलो खाता</h1>
+      <div class="muted small" id="shop-line"></div>
+    </div>
+    <label class="lang-pick"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z"/></svg><span class="lang-short" id="lang-short">हिं</span>
+      <select id="lang-select" data-i18n-label="lang_label" aria-label="भाषा"></select></label>
+    <button class="btn icon-btn" id="btn-settings" aria-label="सेटिंग" data-i18n-label="settings">
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>
+    </button>
+  </header>
+
+  <!-- Counter (main tab) -->
+  <section class="view" id="view-counter">
+    <!-- The question box: greets, says what is due, lists loan reminders, and asks what to write -->
+    <div class="card ask-box" id="ask-box" aria-live="polite"></div>
+
+    <div class="card stats">
+      <div><div class="label" data-i18n="today_credit">आज उधार</div><div class="num red" id="st-credit">₹0</div></div>
+      <div><div class="label" data-i18n="today_paid">आज जमा</div><div class="num green" id="st-paid">₹0</div></div>
+      <div><div class="label" data-i18n="total_due">कुल बाकी</div><div class="num" id="st-total">₹0</div></div>
+    </div>
+    <p class="owe-line hd" id="st-owe" hidden></p>
+
+    <div class="counter-tools">
+      <p class="hint muted"><span data-i18n="hint">जैसे: "शर्मा जी को 340 उधार"</span></p>
+      <label class="handsfree"><input type="checkbox" role="switch" id="chk-handsfree"> <span data-i18n="handsfree">हैंड्स-फ़्री: बिना टैप, बस बोलिए</span></label>
+    </div>
+
+    <div id="pending"></div>
+
+    <div class="card list-card">
+      <div class="list-head"><b class="hd" data-i18n="last5">आखिरी 5 एंट्री</b><button class="link-btn inline" id="see-all" data-i18n="see_all">सभी देखें</button></div>
+      <div id="recent"></div>
+    </div>
+
+    <!-- One line at the bottom of the Counter: type, or tap the mic. -->
+    <div class="counter-bar">
+      <form class="composer" id="counter-form" autocomplete="off">
+        <input id="counter-box" data-i18n-ph="compose_ph" placeholder="लिखिए, या माइक दबाकर बोलिए…" maxlength="300" enterkeyhint="send">
+        <button class="composer-act" type="button" id="counter-act" data-i18n-label="mic" aria-label="बोलिए"><svg class="i-mic" viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><rect x="8.5" y="2.5" width="7" height="12" rx="3.5"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3.5"/></svg><svg class="i-send" viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true"><path d="M3.4 20.4 21 12 3.4 3.6 3.4 10.2 15 12 3.4 13.8z"/></svg></button>
+      </form>
+    </div>
+
+    <details class="card try" id="try">
+      <summary class="hd" data-i18n="try_title">आज़माइए: डेमो वाक्य (बिना माइक)</summary>
+      <p class="muted small" data-i18n="try_note">दबाइए, जैसे आपने बोला हो. जवाब "हाँ" भी यहीं से.</p>
+      <div class="chips" id="try-chips"></div>
+    </details>
+  </section>
+
+  <!-- Khata book (second tab) -->
+  <section class="view" id="view-ledger" hidden>
+    <div class="title-row"><h2 class="hd" data-i18n="ledger">खाता बही</h2><span class="muted" id="ledger-meta"></span></div>
+    <div class="search card">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+      <input id="search" type="search" autocomplete="off" data-i18n-ph="search_ph" placeholder="नाम बोलिए या लिखिए…">
+      <button class="mini-stamp" id="btn-search-mic" data-i18n-label="name_mic" aria-label="नाम बोलिए"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><rect x="8.5" y="2.5" width="7" height="12" rx="3.5"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3.5"/></svg></button>
+    </div>
+    <div class="chips sort" id="sort">
+      <button class="chip on" data-sort="due" data-i18n="sort_due">सबसे ज़्यादा</button>
+      <button class="chip warn" data-sort="oldest" id="sort-old" data-i18n="sort_old">30+ दिन</button>
+      <button class="chip" data-sort="az" data-i18n="sort_az">अ–ज़</button>
+    </div>
+    <div class="card table" id="ledger-table"></div>
+  </section>
+
+  <!-- Every transaction, newest first, by day, 40 at a time -->
+  <section class="view" id="view-txn" hidden>
+    <div class="title-row"><h2 class="hd" data-i18n="txn_title">सभी लेन-देन</h2></div>
+    <div class="chips sort" id="txn-kinds"></div>
+    <div id="txn-list"></div>
+    <button class="btn wide" id="txn-more" hidden data-i18n="load_more">और दिखाएँ</button>
+  </section>
+
+  <!-- One customer -->
+  <section class="view" id="view-customer" hidden></section>
+
+  <!-- Log in / sign up (only when logged out) -->
+  <section class="view" id="view-login" hidden></section>
+
+  <!-- Settings / first-run setup -->
+  <section class="view" id="view-settings" hidden></section>
+
+  <nav class="tabs">
+    <button class="tab on" data-view="counter"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="8.5" y="2.5" width="7" height="12" rx="3.5"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3.5"/></svg><span data-i18n="tab_counter">काउंटर</span></button>
+    <button class="tab" data-view="txn"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M7 7h11M15 4l3 3-3 3M17 17H6M9 14l-3 3 3 3"/></svg><span data-i18n="tab_txn">लेन-देन</span></button>
+    <button class="tab" data-view="ledger"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/></svg><span data-i18n="tab_ledger">खाता बही</span></button>
+  </nav>
+</div>
+
+<!-- The conversation sheet: listening, which customer, read-back, saved, ... -->
+<div class="talk" id="talk" hidden role="dialog" aria-modal="true" aria-live="polite">
+  <div class="talk-inner">
+    <div class="talk-top">
+      <div id="batch"></div>
+      <button class="btn icon-btn" id="btn-close" data-i18n-label="close" aria-label="बंद करें">✕</button>
+    </div>
+    <div id="screen"></div>
+    <!-- one line: type, or tap the mic (the button turns into "send" once there is text) -->
+    <div class="talk-bottom">
+      <form class="composer" id="type-form" autocomplete="off">
+        <input id="type-box" data-i18n-ph="compose_ph" placeholder="लिखिए, या माइक दबाकर बोलिए…" maxlength="300" enterkeyhint="send">
+        <button class="composer-act" type="button" id="btn-talk-mic" data-i18n-label="mic" aria-label="बोलिए"><svg class="i-mic" viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><rect x="8.5" y="2.5" width="7" height="12" rx="3.5"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3.5"/></svg><svg class="i-send" viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true"><path d="M3.4 20.4 21 12 3.4 3.6 3.4 10.2 15 12 3.4 13.8z"/></svg></button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" hidden></div>
+<script type="module" src="/js/main.js"></script>
+</body>
+</html>

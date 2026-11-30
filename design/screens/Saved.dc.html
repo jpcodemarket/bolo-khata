@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<title>Saved and receipt</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&amp;family=Hind:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0}
+.scr{width:390px;height:844px;box-sizing:border-box;position:relative;overflow:hidden;font-family:'Hind',system-ui,sans-serif;color:#1B2A4A;background:#FFFBEF;font-variant-numeric:tabular-nums}
+.paper{position:absolute;inset:0;background-image:repeating-linear-gradient(180deg,transparent 0 31px,rgba(37,99,235,.08) 31px 32px)}
+.margin{position:absolute;top:0;bottom:0;left:12px;width:2px;background:rgba(229,72,77,.35)}
+.hd{font-family:'Baloo 2',sans-serif}
+.card{background:#FFFFFF;border:2px solid #1B2A4A;border-radius:14px;box-shadow:4px 4px 0 #1B2A4A}
+.btn{border:2px solid #1B2A4A;border-radius:12px;box-shadow:3px 3px 0 #1B2A4A;font:inherit;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px}
+.tag{font-size:13px;font-weight:700;padding:3px 9px;border-radius:8px;border:1.5px solid #1B2A4A;background:#FFFFFF}
+.muted{color:#5B6478}
+</style>
+</helmet>
+<div class="scr">
+<div class="paper"></div><div class="margin"></div>
+<div style="position: relative; height: 100%; box-sizing: border-box; padding: 64px 20px 30px 26px; display: flex; flex-direction: column; align-items: center; gap: 14px; text-align: center">
+
+<div style="width: 150px; height: 150px; border: 5px double #067647; border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center; transform: rotate(-10deg); color: #067647; background: rgba(6,118,71,.06)">
+<svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+<span class="hd" style="font-size: 24px; font-weight: 800; line-height: 1">लिख दिया</span>
+<span class="hd" style="font-size: 12px; font-weight: 700; letter-spacing: 1px">27 NOV · 10:42</span>
+</div>
+
+<span class="hd" style="font-size: 20px; font-weight: 800; margin-top: 8px">Sharma ji (गली 4) · ₹340 उधार</span>
+<span class="muted" style="font-size: 15px; margin-top: -10px">नया कुल बाकी ₹1,240</span>
+<div style="display: flex; gap: 8px; flex-wrap: wrap; justify-content: center">
+<span class="tag">आवाज़ सबूत के लिए रखी</span><span class="tag">"हाँ" से पक्का</span>
+</div>
+
+<div class="card" style="width: 100%; box-sizing: border-box; padding: 14px; display: flex; flex-direction: column; gap: 10px; text-align: left; margin-top: 6px">
+<span class="hd" style="font-size: 14px; font-weight: 800">ग्राहक को पर्ची · 20 Nov को सहमति दी</span>
+<div style="padding: 12px 14px; border: 1.5px solid #D9D2BF; border-radius: 10px; background: #FFFBEF; font-size: 15px; line-height: 1.5">Gupta Kirana: aaj ₹340 udhaar, total baaki ₹1,240. Galti ho to bataiye.</div>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px">
+<button class="btn" style="height: 50px; background: #067647; color: #FFFFFF; font-size: 15px"><span class="hd">WhatsApp भेजो</span></button>
+<button class="btn" style="height: 50px; background: #FFFFFF; color: #1B2A4A; font-size: 15px"><span class="hd">SMS भेजो</span></button>
+</div>
+<span class="muted" style="font-size: 13px">आपके अपने फ़ोन से जाएगा। या बोलिए "भेज दो" / "मत भेजो"।</span>
+</div>
+
+<div style="flex-grow: 1"></div>
+<button class="btn" style="width: 100%; height: 54px; background: #FFFFFF; color: #B42318; font-size: 16px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg><span class="hd">वापस लो · 8 सेकंड</span></button>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

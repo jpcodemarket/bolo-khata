@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<title>Customer page</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&amp;family=Hind:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0}
+.scr{width:390px;height:844px;box-sizing:border-box;position:relative;overflow:hidden;font-family:'Hind',system-ui,sans-serif;color:#1B2A4A;background:#FFFBEF;font-variant-numeric:tabular-nums}
+.paper{position:absolute;inset:0;background-image:repeating-linear-gradient(180deg,transparent 0 31px,rgba(37,99,235,.08) 31px 32px)}
+.margin{position:absolute;top:0;bottom:0;left:12px;width:2px;background:rgba(229,72,77,.35)}
+.hd{font-family:'Baloo 2',sans-serif}
+.card{background:#FFFFFF;border:2px solid #1B2A4A;border-radius:14px;box-shadow:4px 4px 0 #1B2A4A}
+.btn{border:2px solid #1B2A4A;border-radius:12px;box-shadow:3px 3px 0 #1B2A4A;font:inherit;font-weight:700;cursor:pointer}
+.row{display:flex;align-items:center;gap:10px;padding:9px 12px;border-top:1.5px dashed #D9D2BF}
+.play{width:32px;height:32px;flex-shrink:0;border:2px solid #1B2A4A;border-radius:8px;background:#FFFFFF;display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer;color:#1B2A4A}
+.muted{color:#5B6478}
+</style>
+</helmet>
+<div class="scr">
+<div class="paper"></div><div class="margin"></div>
+<div style="position: relative; height: 100%; box-sizing: border-box; padding: 52px 20px 26px 26px; display: flex; flex-direction: column; gap: 12px">
+
+<div style="display: flex; align-items: center; gap: 12px">
+<button class="btn" aria-label="Back" style="width: 42px; height: 42px; background: #FFFFFF; color: #1B2A4A; display: flex; align-items: center; justify-content: center; padding: 0"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button>
+<span style="display: flex; flex-direction: column; line-height: 1.25"><span class="hd" style="font-size: 21px; font-weight: 800">Sharma ji · गली 4 वाले</span><span class="muted" style="font-size: 13px">+91 98•• ••• 210 · मैसेज: हाँ</span></span>
+</div>
+
+<div class="card" style="padding: 14px; display: flex; align-items: center; gap: 12px">
+<span style="flex-grow: 1; display: flex; flex-direction: column; line-height: 1.15"><span class="muted" style="font-size: 13px; font-weight: 700">बाकी</span><span class="hd" style="font-size: 42px; font-weight: 800; color: #B42318">₹1,240</span><span class="muted" style="font-size: 13px">सबसे पुराना: 12 Nov</span></span>
+<span style="display: flex; flex-direction: column; gap: 8px">
+<button class="btn" style="height: 40px; padding: 0 12px; background: #F59E0B; color: #1B2A4A"><span class="hd">याद दिलाओ</span></button>
+<button class="btn" style="height: 40px; padding: 0 12px; background: #FFFFFF; color: #1B2A4A"><span class="hd">पूरा हिसाब</span></button>
+</span>
+</div>
+
+<div class="card" style="overflow: hidden">
+<div style="padding: 9px 12px"><span class="hd" style="font-size: 14px; font-weight: 800">हर एंट्री · आवाज़ के साथ</span></div>
+<div class="row"><button class="play" aria-label="Play recording"><svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7Z"/></svg></button><span style="flex-grow: 1; display: flex; flex-direction: column; line-height: 1.3"><span style="font-size: 14px; font-weight: 700">आज 10:42 · atta, tel</span><span class="muted" style="font-size: 12px">"…teen sau chaalis udhaar" · हाँ</span></span><span class="hd" style="font-weight: 800; color: #B42318">+340</span></div>
+<div class="row"><button class="play" aria-label="Play recording"><svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7Z"/></svg></button><span style="flex-grow: 1; display: flex; flex-direction: column; line-height: 1.3"><span style="font-size: 14px; font-weight: 700">24 Nov · नकद</span><span class="muted" style="font-size: 12px">"Sharma ji ne 500 diye"</span></span><span class="hd" style="font-weight: 800; color: #067647">−500</span></div>
+<div class="row" style="background: #FFF4E0"><button class="play" aria-label="Play recording"><svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7Z"/></svg></button><span style="flex-grow: 1; display: flex; flex-direction: column; line-height: 1.3"><span style="font-size: 14px; font-weight: 700">20 Nov · सुधारी गई</span><span style="font-size: 12px; color: #B54708; font-weight: 600">430 सुना, "नहीं, 340" से बदला</span></span><span class="hd" style="font-weight: 800; color: #B42318">+340</span></div>
+<div class="row"><button class="play" aria-label="Play recording"><svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7Z"/></svg></button><span style="flex-grow: 1; display: flex; flex-direction: column; line-height: 1.3"><span style="font-size: 14px; font-weight: 700">18 Nov · वापस ली गई</span><span class="muted" style="font-size: 12px"><s>₹220 उधार</s> · "last wala galat tha" · इतिहास में रखी</span></span><span class="hd muted" style="font-weight: 800">±0</span></div>
+<div class="row"><button class="play" aria-label="Play recording"><svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7Z"/></svg></button><span style="flex-grow: 1; display: flex; flex-direction: column; line-height: 1.3"><span style="font-size: 14px; font-weight: 700">12 Nov · पुराना बाकी</span><span class="muted" style="font-size: 12px">कागज़ के रजिस्टर से</span></span><span class="hd" style="font-weight: 800; color: #B42318">+1,060</span></div>
+</div>
+
+<div style="flex-grow: 1"></div>
+<span class="muted" style="text-align: center; font-size: 13px">कुछ भी चुपचाप नहीं मिटता। आवाज़ 180 दिन इसी फ़ोन पर।</span>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

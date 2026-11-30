@@ -1,0 +1,71 @@
+/* Landing page: the same bahi notebook as the app (app.css gives the paper,
+   ink, cards and the saffron stamp), laid out wider for a first look. */
+.landing main, .l-top, .l-foot { position: relative; z-index: 1; max-width: 1040px; margin: 0 auto; padding-left: 30px; padding-right: 20px; }
+.l-top { display: flex; justify-content: space-between; align-items: center; padding-top: 16px; padding-bottom: 8px; }
+.l-brand { display: flex; gap: 10px; align-items: center; color: var(--ink); text-decoration: none; }
+.l-brand b { display: block; font-size: 22px; line-height: 1; white-space: nowrap; }
+.l-top-right { display: flex; gap: 10px; align-items: center; }
+.l-open { padding: 8px 14px; font: 700 16px var(--hd); white-space: nowrap; color: #fff !important; }
+@media (max-width: 420px) { .l-brand b { display: none; } .l-top-right { gap: 8px; } .l-top .l-open { padding: 8px 12px; font-size: 15px; } }
+
+.l-hero { display: grid; gap: 28px; padding: 24px 0 12px; align-items: start; }
+.l-kicker { margin: 0 0 6px; font: 600 15px var(--hd); color: var(--orange); }
+.l-hero h1 { font-size: clamp(40px, 9vw, 68px); font-weight: 800; line-height: 1.08; }
+html:not([lang=en]) .l-hero h1 { line-height: 1.25; }   /* Indian scripts need the room */
+.l-lead { font-size: 19px; max-width: 34em; margin: 16px 0 22px; }
+/* the one main action: Get started -> mobile number */
+.l-cta { display: grid; justify-items: start; gap: 8px; margin: 6px 0 24px; }
+.l-start { display: inline-flex !important; gap: 12px; align-items: center; padding: 16px 28px; font-size: 24px; font-weight: 800;
+  border-width: 3px; border-radius: 16px; box-shadow: 6px 6px 0 var(--ink); }
+.l-start-note { margin: 4px 0 0; font-size: 15px; }
+.l-demo-link { color: var(--ink); font: 700 16px var(--hd); text-decoration: underline; text-underline-offset: 4px; }
+@media (max-width: 560px) { .l-cta { justify-items: stretch; text-align: center; } .l-start { justify-content: center; } }
+.l-facts { list-style: none; padding: 0; margin: 0; display: grid; gap: 6px; font-size: 16px; }
+.l-facts li::before { content: '✓'; color: var(--green); font-weight: 700; margin-right: 8px; }
+
+.l-chat { padding: 16px 16px 12px; display: grid; gap: 8px; transform: rotate(-.6deg); }
+.l-chat-head { display: flex; justify-content: space-between; align-items: baseline; border-bottom: 2px dashed var(--dash); padding-bottom: 6px; }
+.l-say { margin: 0; padding: 8px 12px; border-radius: 12px; max-width: 88%; font-size: 16px; line-height: 1.35; }
+.l-say.me { justify-self: end; background: var(--amber); border: 2px solid var(--ink); font-weight: 600; }
+.l-say.app { justify-self: start; border: 2px solid var(--ink); background: var(--white); }
+.l-read { display: grid; gap: 2px; }
+.l-amt { font-size: 40px; line-height: 1; }
+.l-sum { font-size: 15px; }
+.l-saved { margin: 2px 0 0; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.l-tick { color: var(--green); border: 3px solid var(--green); border-radius: 10px; padding: 0 10px; font-size: 20px; transform: rotate(-4deg); display: inline-block; }
+
+.l-band { padding: 30px 0 6px; }
+.l-band h2 { font-size: 30px; margin-bottom: 14px; }
+.l-grid3 { display: grid; gap: 16px; }
+.l-tile { padding: 14px 16px; }
+.l-tile b { font-size: 21px; }
+.l-tile p { margin: 6px 0 0; }
+
+.l-steps { list-style: none; padding: 0; margin: 0; display: grid; gap: 16px; }
+.l-steps li { display: flex; gap: 14px; padding: 14px 16px; align-items: flex-start; }
+.l-steps b { font-size: 26px; line-height: 1; }
+.l-steps p { margin: 4px 0 0; }
+.l-n { flex: none; width: 44px; height: 44px; display: grid; place-items: center; background: var(--saffron); border: 2px solid var(--ink);
+  border-radius: 10px; font-size: 24px; font-weight: 800; }
+
+.l-check { display: flex; gap: 12px; align-items: flex-start; }
+.l-check p { margin: 0; }
+.l-badge { flex: none; min-width: 44px; height: 44px; padding: 0 6px; display: grid; place-items: center; border: 2px solid var(--ink);
+  border-radius: 50%; background: var(--white); font-weight: 800; font-size: 18px; box-shadow: 2px 2px 0 var(--ink); }
+
+.l-says .chip { cursor: default; font-size: 15px; }
+.l-note { max-width: 40em; margin-top: 14px; }
+
+.l-final { margin: 34px 0 10px; padding: 20px; display: flex; flex-wrap: wrap; gap: 16px; align-items: center; justify-content: space-between; }
+.l-final h2 { font-size: 28px; }
+.l-final p { margin: 6px 0 0; max-width: 36em; }
+.l-go { padding: 14px 22px; font-size: 22px; font-weight: 800; }
+.l-final-cta { display: grid; gap: 10px; justify-items: center; }
+
+.l-foot { display: flex; flex-wrap: wrap; gap: 6px 20px; justify-content: space-between; padding-top: 18px; padding-bottom: 28px; }
+
+@media (min-width: 760px) {
+  .l-hero { grid-template-columns: 1.15fr 1fr; padding-top: 44px; }
+  .l-grid3, .l-steps { grid-template-columns: repeat(3, 1fr); }
+  .l-checks { gap: 22px 26px; }
+}

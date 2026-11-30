@@ -1,0 +1,10 @@
+.git
+.env
+runtime
+tests
+docs
+design
+deck
+scripts
+.pytest_cache
+**/__pycache__

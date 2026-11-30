@@ -1,0 +1,18 @@
+services:
+  bolo-khata:
+    build: .
+    ports:
+      - "8000:8000"
+    # Every key is optional. With none, the app listens and speaks with the
+    # phone's own voice. Copy .env.example to .env to add keys.
+    environment:
+      - SARVAM_API_KEY=${SARVAM_API_KEY:-}
+      - SARVAM_SPEAKER=${SARVAM_SPEAKER:-}
+      - WISPR_API_KEY=${WISPR_API_KEY:-}
+      - DEMO_DATA=${DEMO_DATA:-on}
+      - AUDIO_KEEP_DAYS=${AUDIO_KEEP_DAYS:-180}
+    volumes:
+      - khata-data:/app/runtime
+    restart: unless-stopped
+volumes:
+  khata-data:
