@@ -109,11 +109,16 @@ class Commands:
         said = {n.value for n in find_numbers(p.toks)}
         if d.amount is None and isinstance(ai.get("amount"), (int, float)) and float(ai["amount"]) in said:
             d.amount, used = float(ai["amount"]), True        # a number really in the sentence
-        if not d.direction and ai.get("kind") in nlu.KINDS:
+        # "maine X ko 1000 diye": the rules know the money went TO them but not as what (udhaar, loan
+        # or payment), so the app asks with only the "you gave" kinds. The model tends to answer
+        # "payment" here, the opposite side, so once a side was heard its kind is never taken.
+        if not d.direction and not d.side and ai.get("kind") in nlu.KINDS:
             d.direction, used = ai["kind"], True
         if not d.direction and ai.get("kind") == "opening":
             d.direction, used = "opening", True
-        if not d.customer and not d.candidates and ai.get("customer"):
+        # A new name the rules heard ("Ramesh") stands: the model may swap it for a known
+        # customer who sounds alike ("Ramu bhaiya"), and names.find already searched the sentence.
+        if not d.customer and not d.candidates and not d.new_name and ai.get("customer"):
             found = names.find(expand(tokens(ai["customer"])), self.ledger.customers())
             if len(found) == 1:
                 d.customer = found[0].customer

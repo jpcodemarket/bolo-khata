@@ -58,20 +58,28 @@ async def _wispr(cfg: Settings, wav: bytes, lang: str, names: list[str]) -> str:
     return (data.get("text") or data.get("transcript") or "").strip()
 
 
+def keyterms(names) -> list[str]:
+    """Customer names for Sarvam, each once: two "Sharma ji" in one shop are normal, but
+    Sarvam refuses the whole request (HTTP 400) when a key term repeats."""
+    return list(dict.fromkeys(n.strip() for n in names if n and n.strip()))[:50]
+
+
 async def _sarvam_stt(cfg: Settings, wav: bytes, lang: str, names: list[str] = ()) -> str:
+    data = {"model": "saaras:v4",
+            # Hinglish/English speakers mix scripts: codemix; the other languages: their own script
+            "mode": "codemix" if lang in ("hi", "en") else "transcribe",
+            "language_code": LANG_CODE.get(lang, "unknown")}
+    terms = keyterms(names)
     async with httpx.AsyncClient(timeout=20) as http:
-        res = await http.post(
-            f"{SARVAM}/speech-to-text",
-            headers={"api-subscription-key": cfg.sarvam_key},
-            files={"file": ("speech.wav", wav, "audio/wav")},
-            data={"model": "saaras:v4",
-                  # Hinglish/English speakers mix scripts: codemix; the other languages: their own script
-                  "mode": "codemix" if lang in ("hi", "en") else "transcribe",
-                  "language_code": LANG_CODE.get(lang, "unknown"),
-                  "keyterms": json.dumps(names[:50], ensure_ascii=False)},       # customer names, spelled right
-        )
+        async def ask(extra: dict):
+            return await http.post(f"{SARVAM}/speech-to-text", headers={"api-subscription-key": cfg.sarvam_key},
+                                   files={"file": ("speech.wav", wav, "audio/wav")}, data={**data, **extra})
+        res = await ask({"keyterms": json.dumps(terms, ensure_ascii=False)} if terms else {})   # names, spelled right
+        if res.status_code == 400 and terms:
+            log.warning("sarvam refused the key terms (%s); listening without them", res.text[:200])
+            res = await ask({})
     if res.status_code != 200:
-        raise SpeechError(f"HTTP {res.status_code}")
+        raise SpeechError(f"HTTP {res.status_code}: {res.text[:200]}")
     return (res.json().get("transcript") or "").strip()
 
 
