@@ -204,19 +204,31 @@ function toWav16k(chunks, rate) {
 }
 
 // ---- speaking -----------------------------------------------------------------------
+// Only the newest sentence may sound. Sarvam's audio arrives after a network wait: a
+// sentence that was replaced (or stopped) during that wait must stay silent, or two
+// voices play over each other.
+let speakNo = 0, endSpeech = null;
+
 export async function speak(text) {
   stopSpeaking();
+  const my = ++speakNo;
   lastSaid = text;
   const spoken = text.replace(/₹\s?([\d,.-]+)/g, `$1 ${RUPEES[lang]}`);
   if (engines.sarvam?.speak) {
     try {
       const res = await api(`/api/tts?lang=${lang}`, { method: 'POST', body: { text: spoken }, raw: true });
-      const url = URL.createObjectURL(await res.blob());
-      audioEl = new Audio(url);
-      await new Promise((resolve) => { audioEl.onended = resolve; audioEl.onerror = resolve; audioEl.play().catch(resolve); });
-      await pause(200);
+      const blob = await res.blob();
+      if (my !== speakNo) return;              // a newer sentence (or stop) came while this one downloaded
+      const el = audioEl = new Audio(URL.createObjectURL(blob));
+      await new Promise((resolve) => {
+        endSpeech = resolve;                   // stopSpeaking() ends the wait too
+        el.onended = resolve; el.onerror = resolve; el.play().catch(resolve);
+      });
+      URL.revokeObjectURL(el.src);
+      if (my === speakNo) await pause(200);
       return;
     } catch { /* fall back to the phone's voice */ }
+    if (my !== speakNo) return;
   }
   if (!window.speechSynthesis) return;
   if (speechSynthesis.speaking || speechSynthesis.pending) await pause(120);   // let cancel() settle
@@ -245,6 +257,8 @@ export async function speak(text) {
 export function stopSpeaking() {
   if (window.speechSynthesis && (speechSynthesis.speaking || speechSynthesis.pending)) speechSynthesis.cancel();
   if (audioEl) { audioEl.pause(); audioEl = null; }
+  speakNo++;                                   // a sentence still downloading will not play
+  if (endSpeech) { endSpeech(); endSpeech = null; }
 }
 
 const pause = (ms) => new Promise((r) => setTimeout(r, ms));
