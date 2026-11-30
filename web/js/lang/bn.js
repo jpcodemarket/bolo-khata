@@ -89,6 +89,9 @@ export default {
   ai_badge: "AI বুঝেছে",
   ai_badge_tip: "Sarvam AI এই বাক্য বুঝতে সাহায্য করেছে। টাকার অঙ্ক যা বলা হয়েছে তাই।",
   ai_understand: "AI দিয়ে বোঝা (Sarvam)",
+  not_heard: "কিছু শোনা যায়নি। মাইক টিপে আবার বলুন, বা লিখুন।",
+  mic_error: "মাইকে সমস্যা ({code})। আবার টিপুন, বা লিখুন।",
+  show_all_kinds: "সব ধরন দেখুন",
   // log in
   phone_title: "আপনার মোবাইল নম্বর দিন",
   phone_sub: "এই নম্বরেই আপনার খাতা খুলবে",

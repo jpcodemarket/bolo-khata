@@ -235,7 +235,7 @@ class Ledger:
         return round(sum(b for b in self._balances() if b > 0), 2)
 
     def due_reminders(self, today: datetime | None = None) -> list[dict]:
-        """Loans and promises whose day is near (from two-thirds of the time) or past, and still open."""
+        """Udhaar, loans and promises whose day is near (from two-thirds of the time) or past, and still open."""
         today = today or now()
         out = []
         for e in self.db.execute("SELECT e.*, c.name AS customer_name, c.name_hi AS customer_name_hi, c.tag AS customer_tag, "
@@ -244,12 +244,12 @@ class Ledger:
             e = dict(e)
             created, due = _aware(e["created_at"]), _aware(e["due_at"])
             bal = self.balance(e["customer_id"])
-            back = "repaid_to_me" if e["type"] == "lent" else "repaid_by_me"
-            repaid = self.db.execute("SELECT COALESCE(SUM(amount), 0) FROM entries WHERE customer_id = ? AND type = ? "
+            back = ("payment", "repaid_to_me") if e["type"] in ("credit", "lent") else ("paid", "repaid_by_me")
+            repaid = self.db.execute("SELECT COALESCE(SUM(amount), 0) FROM entries WHERE customer_id = ? AND type IN (?, ?) "
                                      "AND reversed_by IS NULL AND created_at >= ?",
-                                     (e["customer_id"], back, e["created_at"])).fetchone()[0]
-            if e["type"] in ("lent", "borrowed"):
-                still_open = repaid < e["amount"]      # this loan's own returns, not other dues
+                                     (e["customer_id"], *back, e["created_at"])).fetchone()[0]
+            if e["type"] in ("credit", "lent", "borrowed"):
+                still_open = repaid < e["amount"]      # what came back after it, not other dues
             else:
                 still_open = bal != 0                  # a promise ("baaki agle hafte"): open while money is still due
             start = created + (due - created) * 2 / 3

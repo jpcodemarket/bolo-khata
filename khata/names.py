@@ -18,7 +18,9 @@ _STOP = {fold(w) for w in (
     "diye diya die liya liye de le likh likho baki kitna kitana yad dilao dila wala vala wale "
     "vale aj kal the of to from for upi cash please bhai sahab total kul atta tel "
     "paid gave took on by credit received balance remind how much owe owes is was la ni e "
-    "i maine main mai mene we humne hamne yesterday today kal aj parson").split()}
+    "i maine main mai mene we humne hamne yesterday today kal aj parson have has had given give got rupees rupee "
+    "rupaye rupay rs money paise cash loan udhar "
+    "said told me us mujhe mujhko humko hume hame mereko gev givan rupis").split()}
 
 
 @dataclass
@@ -95,7 +97,8 @@ _NATIVE_NAME = re.compile(r"^\s*([\u0900-\u0CFF]+(?:\s+[\u0900-\u0CFF]+){0,2}?)\
 def native_name(text: str | None, count: int = 0) -> str | None:
     """"सुरेश ने 1000 दिया" -> "सुरेश": a new customer's name as it was said, in its own script.
     Without a marker word (Kannada, Bengali), the first `count` words, when they are Indic."""
-    m = _NATIVE_NAME.match((text or "") + " ")
+    text = re.sub(r"^\s*(?:मैंने|मैने|मैं|हमने|मी|आम्ही|મેં|હું|আমি|ನಾನು)\s+", "", text or "")   # "I" is not the name
+    m = _NATIVE_NAME.match(text + " ")
     if m:
         return m.group(1)
     head = (text or "").split()[:count]
@@ -126,6 +129,8 @@ def guess_new_name(toks: list[str]) -> str | None:
     for marker in markers:
         if marker in toks:
             words = toks[:toks.index(marker)]
+            cut = next((i for i, w in enumerate(words) if not w.isalpha()), len(words))
+            words = words[:cut]                  # only the name's own clause: "Ramesh Traders, 500, shaadi ke" -> Ramesh Traders
             break
     else:
         stop_at = min([n.start for n in find_numbers(toks)] or [len(toks)])
@@ -134,6 +139,15 @@ def guess_new_name(toks: list[str]) -> str | None:
                 if words:
                     break
                 continue                          # "I paid Ramesh Traders": skip the words before the name
+            words.append(t)
+    own = {w for c in ("me", "side_me") for w in vocab(c)}       # "I" in any language is never the customer
+    if {"gev", "giv"} & set(toks):
+        own.add("ai")                                            # English "I gave" heard on the Hindi page
+    words = [w for w in words if w not in own]
+    if not words and "to" in toks and {"gave", "given", "give", "paid", "lent"} & set(toks):
+        for t in toks[toks.index("to") + 1:]:                    # "I gave 1000 rupees to Arnold"
+            if not t.isalpha() or t in _STOP and t not in _HON:
+                break
             words.append(t)
     words = [w for w in words if w.isalpha() and (w not in _STOP or w in _HON)]
     if not words or all(w in _HON for w in words) or len(words) > 3:

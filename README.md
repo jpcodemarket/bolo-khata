@@ -44,10 +44,10 @@ A paper bahi has two sides: **लेना** (they owe you) and **देना**
 | "वर्मा जी ने 500 दिए" | पैसे मिले (they paid you) | they owe you less |
 | "वर्मा जी ने उधार लौटाया 1000" | उधार वापस मिला (your loan came back) | they owe you less |
 | "गुप्ता होलसेल से 5000 उधार लिया" | उधार लिया (you took a loan or goods) | you owe them more |
-| "मैंने गुप्ता होलसेल को 3000 दिए" | पैसे दिए (you paid them) | you owe them less |
+| "मैंने गुप्ता होलसेल को 3000 का पेमेंट किया" | पैसे दिए (you paid them) | you owe them less |
 | "मैंने गुप्ता होलसेल का उधार लौटाया" | उधार लौटाया (you returned their loan) | you owe them less |
 
-When the kind isn't clear ("वर्मा जी 500"), the app asks with all seven as buttons, in two columns: *you gave* and *you got*. A day can be said too: "कल का", "परसों", "3 दिन पहले", "15 तारीख को", "15 November"; no day means today. The read-back says the day ("गोपाल जी, 28 नवंबर, ₹200 उधार…"), the entry is saved on that day, and the receipt carries it. What the shop owes shows in blue as **देना** in the khata book, on the customer page and on the Counter.
+When the kind isn't clear ("वर्मा जी 500"), the app asks with all seven as buttons, in two columns: *you gave* and *you got*. If the words said which way the money went ("I have given 1000", "मिले"), only that side is offered, with *show all* in case. A plain "मैंने … दिए" / "I gave" is asked, not assumed: it could be udhaar, a loan or a payment. A day can be said too: "कल का", "परसों", "3 दिन पहले", "15 तारीख को", "15 November"; no day means today. The read-back says the day ("गोपाल जी, 28 नवंबर, ₹200 उधार…"), the entry is saved on that day, and the receipt carries it. What the shop owes shows in blue as **देना** in the khata book, on the customer page and on the Counter.
 
 ## Sarvam AI: listening, speaking and understanding (one optional key)
 
@@ -64,10 +64,12 @@ The LLM never decides money on its own: an amount it returns is used only if tha
 ## The Counter asks first, and remembers what was promised
 
 - **The question box.** Every time the Counter opens, a box at the top greets the shopkeeper in his language and asks: *"नमस्ते! आपका ₹8,705 लेना है, ₹160 देना है. आज कुछ उधार या जमा लिखना है?"* It speaks once the phone allows sound (after the first tap; 🔊 repeats it). Two buttons answer it: **🎤 बोलकर बताइए** and **⌨ लिखकर**.
-- **Loans ask when they come back.** A cash loan given or a loan taken asks *"कब तक लौटाएंगे?"* ("1 महीने में", "15 तारीख तक", or a button: 1 week, 15 days, 1 month, 3 months, don't know).
+- **Udhaar and loans ask when they come back.** Udhaar given, a cash loan given or a loan taken asks *"कब तक लौटाएंगे?"* ("1 महीने में", "15 तारीख तक", or a button: 1 week, 15 days, 1 month, 3 months, don't know).
 - **Descriptions are kept.** *"शर्मा जी को 500 उधार, शादी के लिए"* saves "शादी के लिए" with the entry; it is read back and shown in every list. If the description promises something later, the app sets a reminder: *"बाकी अगले हफ़्ते देंगे"* on its own, or, with no time in it (*"सैलरी आने पर देगा"*), it asks *"कब तक?"* first.
-- **Reminders start at two-thirds of the time** (a 1-month loan from day 20) and show in the question box until the money is back: *"वर्मा जी को ₹1,000 5 दिसंबर तक लौटाने हैं · 5 दिन बाकी"*, late ones in red.
+- **Reminders start at two-thirds of the time** (a 1-month loan from day 20) and show in the question box until what came back after it covers it: *"वर्मा जी को ₹1,000 5 दिसंबर तक लौटाने हैं · 5 दिन बाकी"*, late ones in red.
 - **Every transaction, on its own page.** The Counter shows only the last 5; **लेन-देन** (the middle tab, or *सभी देखें*) lists all of them by day (*आज, कल, 28 नव॰*), 40 at a time, filtered by kind. Every row says its day as well as its time.
+- **A name alone starts an entry**: *"Arnold"* asks whether he is a new customer, then the amount and the kind; when the app asks *"किसका?"*, a new name works too. When a sentence isn't understood, the reply shows how to say it.
+- **English says what happened**: *given (udhaar)*, *received*, *to collect*, *to pay*, never "credit", which many read as money already received.
 - **Several entries at once** still work with all of this: *"गोपाल जी 340 उधार, कल वर्मा जी ने 500 दिए, जोशी जी को 1000 नकद उधार दिए"* gives three read-backs, the second dated yesterday, the third asking when the loan comes back.
 - **Signs out after 3 minutes without use.** A shop phone lies on the counter; after three quiet minutes the khata locks and the login screen says why. A conversation in progress counts as use.
 
@@ -122,6 +124,10 @@ Phones allow the microphone only on https pages. On the computer:
 It prints an address like `https://192.168.1.5:8443`. Open it on a phone on the same Wi-Fi, tap **Advanced → Proceed** once (the certificate was made on your computer), and allow the microphone. The certificate is kept in `runtime/certs/` and never committed. If the phone can't connect, allow port 8443 in the computer's firewall.
 
 ### Settings (all optional)
+
+On Render: new Web Service from this repository, Docker, free plan, health check `/healthz`, and
+`FORWARDED_ALLOW_IPS=*` (or use `render.yaml` as a Blueprint). The free plan has no disk, so entries are
+lost on every restart; mount a disk at `/app/runtime` to keep them.
 
 Copy `.env.example` to `.env`, or set these in the environment. Docker Compose passes them through.
 
@@ -191,7 +197,7 @@ web/                   the phone app (plain JS modules, no build)
   js/login.js            log in, create a khata, the one-tap demo shop
   js/i18n.js             language picker; loads js/lang/<code>.js (labels, item names, demo sentences)
   js/landing.js          the landing page in the chosen language (texts in js/landing-text.js)
-tests/                 228 tests (pytest), no network, no keys
+tests/                 252 tests (pytest), no network, no keys
 scripts/https.sh       https for testing on a phone
 docs/                  plan, research, technical notes, architecture, submission checklist
 design/                the 12 screen designs and the flow diagram (PNG + source)
@@ -231,7 +237,7 @@ pip install pytest
 python -m pytest -q
 ```
 
-228 tests, offline and without keys:
+252 tests, offline and without keys:
 
 - **Numbers:** 25 spoken forms in three scripts, the shop fractions, glued words, "never add neighbours", sounds-alike words, amounts in Hindi and English words, Indian digit grouping.
 - **Understanding:** every mistake we found in other voice-khata builds while researching (docs/TECH_NOTES.md §10.4): *"Suresh ne 1000 diya"* is a payment; *"2 kilo atta, 340"* is ₹340; no amount means ask; no direction means ask.

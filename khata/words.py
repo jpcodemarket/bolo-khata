@@ -35,7 +35,13 @@ BASE = {
     "payment": ["jama", "received", "paid", "payment", "mile", "mila", "chukaye", "chukaya", "vapas kiye",
                 "lauta", "lautaye"],
     "credit": ["udhar", "udhaar", "credit", "likh do", "likho", "khate me", "baki likh", "par likh", "pe likh"],
-    "gave": ["diya", "diye", "die", "de gaye", "de gya", "de gaya", "de diye", "gave"],
+    "gave": ["diya", "diye", "die", "de gaye", "de gya", "de gaya", "de diye", "gave", "given", "give", "have given", "giving", "gev", "giv", "givan"],
+    # which way the money went, when the kind itself isn't clear
+    # (side_own: the verb alone says it was me, "gave 1000"; the other side_to verbs need maine / ko)
+    "side_own": ["gave", "given", "lent", "gev", "givan"],
+    "side_me": ["mujhe", "mujhko", "humko", "hume", "hame", "hamein", "mereko", "mere ko", "gave me", "given me", "gave us", "paid me", "give me", "to me", "to us"],
+    "side_to": ["diya", "diye", "die", "de diye", "gave", "given", "give", "lent", "udhar diya", "udhar diye", "bheja", "bheje", "gev", "givan"],
+    "side_from": ["mila", "mile", "mili", "aaya", "aaye", "aye", "got", "received", "receive", "jama", "liya", "liye"],
     "took": ["liya", "liye", "lie", "le gaye", "le gaya", "le gya", "took"],
     "to": ["ko"],            # "Sharma ji KO 340 diya": he got goods (credit)
     "from": ["ne"],          # "Verma ji NE 500 diye": he paid
@@ -46,7 +52,7 @@ BASE = {
     "second": ["dusra", "second"],
     "units": [],
     # money that isn't for goods: loans, paying out, loans coming back
-    "me": ["maine", "main", "mai", "mene", "i", "humne", "hamne"],
+    "me": ["maine", "main", "mai", "mene", "i", "we", "humne", "hamne", "ai gev", "ai giv"],
     "loan": ["udhar", "udhaar", "loan", "karz", "karj", "karza", "karja", "rin", "len den"],
     "returned": ["lautaya", "lautaye", "lautai", "lauta diya", "lauta diye", "vapas kiya", "vapas kiye", "vapas kar diya",
                  "vapas kar diye", "vapas diya", "vapas diye", "returned", "return kiya", "repaid", "paid back", "chuka diya",
@@ -55,13 +61,17 @@ BASE = {
                  "borrowed", "took a loan", "took loan", "loan from", "se udhar", "se loan", "se karz", "se liye", "se liya"],
     "lent": ["nakad udhar", "nakd udhar", "cash udhar", "paise udhar", "rupaye udhar", "loan diya", "loan diye",
              "karz diya", "karj diya", "lent", "gave a loan", "gave loan", "cash loan"],
-    "paid_out": ["maine diye", "maine diya", "maine de diye", "maine payment", "payment kiya", "payment kiye",
-                 "payment ki", "bhugtan", "i paid", "paid to", "we paid", "maine bhar diye", "maine chukaye"],
+    "paid_out": ["maine payment", "payment kiya", "payment kiye", "payment ki", "pement kiya", "pement ki", "pement kar diya",
+                 "bhugtan", "i paid", "paid to", "we paid",
+                 "maine bhar diye", "maine chukaye"],
 }
 
 # Each language's own words, in its own script.
 NATIVE = {
     "mr": {
+        "side_me": ["मला", "आम्हाला"],
+        "side_to": ["दिले", "दिला", "दिली"],
+        "side_from": ["मिळाले", "आले", "घेतले"],
         "yes": ["हो", "होय", "बरोबर", "ठीक आहे", "चालेल", "लिहा", "हो लिहा"],
         "no": ["नाही", "नको", "चूक", "चुकीचं"],
         "no_strict": ["नाही", "नको", "चूक"],
@@ -92,6 +102,9 @@ NATIVE = {
         "paid_out": ["मी दिले", "मी पैसे दिले", "पेमेंट केले"],
     },
     "gu": {
+        "side_me": ["મને", "અમને"],
+        "side_to": ["આપ્યા", "આપ્યું", "આપી"],
+        "side_from": ["મળ્યા", "આવ્યા", "લીધા"],
         "yes": ["હા", "હાં", "બરાબર", "સાચું", "ઠીક છે", "લખો", "હા લખો"],
         "no": ["ના", "નહીં", "નથી", "ખોટું"],
         "no_strict": ["ના", "નહીં", "ખોટું"],
@@ -122,6 +135,10 @@ NATIVE = {
         "paid_out": ["મેં આપ્યા", "મેં ચૂકવ્યા", "પેમેન્ટ કર્યું"],
     },
     "bn": {
+        "side_own": ["দিলাম", "দিয়েছি"],
+        "side_me": ["আমাকে", "আমাদের"],
+        "side_to": ["দিলাম", "দিয়েছি"],
+        "side_from": ["দিলেন", "দিয়েছেন", "পেলাম", "পেয়েছি", "এসেছে", "নিলাম"],
         "yes": ["হ্যাঁ", "হ্যা", "হাঁ", "ঠিক আছে", "ঠিক", "লেখো", "হ্যাঁ লেখো"],
         "no": ["না", "ভুল", "নয়", "নাহ"],
         "no_strict": ["না", "ভুল"],
@@ -152,6 +169,10 @@ NATIVE = {
         "paid_out": ["আমি দিলাম", "আমি টাকা দিলাম", "পেমেন্ট করলাম"],
     },
     "kn": {
+        "side_own": ["ಕೊಟ್ಟೆ", "ಕೊಟ್ಟಿದ್ದೇನೆ"],
+        "side_me": ["ನನಗೆ", "ನಮಗೆ"],
+        "side_to": ["ಕೊಟ್ಟೆ", "ಕೊಟ್ಟಿದ್ದೇನೆ"],
+        "side_from": ["ಕೊಟ್ಟರು", "ಕೊಟ್ಟಿದ್ದಾರೆ", "ಬಂತು", "ಸಿಕ್ಕಿತು", "ಪಡೆದೆ"],
         "yes": ["ಹೌದು", "ಸರಿ", "ಹಾ", "ಆಯ್ತು", "ಓಕೆ", "ಬರೆಯಿರಿ"],
         "no": ["ಇಲ್ಲ", "ಬೇಡ", "ತಪ್ಪು"],
         "no_strict": ["ಇಲ್ಲ", "ಬೇಡ", "ತಪ್ಪು"],

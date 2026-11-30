@@ -88,7 +88,7 @@ class Commands:
         if not d.due:
             return ""
         from .views import date_label
-        key = "due_by" if d.direction in ("lent", "borrowed") else "due_note"
+        key = "due_by" if d.direction in ("credit", "lent", "borrowed") else "due_note"
         return ", " + self._t(key, date=date_label(d.due.isoformat(), self.lang))
 
     # ---- Sarvam's LLM: fills only what the rules left open ----------------------------
@@ -141,6 +141,33 @@ class Commands:
             used = True
         d.ai = used
 
+    def _hear_side(self, text):
+        """"I gave 1000": the money went to them, so only the "you gave" kinds are offered. Said at any
+        step (first, with the amount, or at "which kind?"); the latest one counts. "Verma ji gave" is theirs."""
+        from .numbers import expand
+        from .text import tokens
+        from .words import words as vocab
+        d, toks = self.draft, expand(tokens(text or ""))
+        said = lambda concept: has_any(toks, vocab(concept))
+        gave, got = said("side_to"), said("side_from")
+        side = None
+        if said("side_me") and (gave or got):
+            side = "from"
+        elif gave and not got:
+            own = [i for i, t in enumerate(toks) if t in vocab("side_own")]
+            named = [m.start for m in names.find(toks, self.ledger.customers())]
+            named += [i for i, t in enumerate(toks) if d.new_name and t == tokens(d.new_name)[:1][0]]
+            if said("me"):
+                side = "to"
+            elif own and named and min(named) < own[0]:
+                side = "from"                    # "Verma ji gave 1000"
+            elif own or said("to"):
+                side = "to"
+        elif got and not gave:
+            side = "from"
+        d.side = side or d.side
+        return side
+
     def _take_note(self, text):
         """Keep the shopkeeper's description; a promise with a time ("agle hafte") sets the reminder day."""
         from .dates import due_of
@@ -148,7 +175,8 @@ class Commands:
         from .text import tokens
         d = self.draft
         customers = self.ledger.customers()
-        d.note = nlu.note_of(text, lambda toks: bool(names.find(toks, customers)))
+        new = set(tokens(d.new_name or ""))           # a new customer's own name is not a description
+        d.note = nlu.note_of(text, lambda toks: bool(names.find(toks, customers)) or (bool(new) and set(toks) <= new | {"ji"}))
         if d.note and nlu.is_promise(d.note):
             d.promise = True
             d.due = due_of(expand(tokens(d.note)))

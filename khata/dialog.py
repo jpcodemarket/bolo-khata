@@ -28,6 +28,7 @@ from .views import readback_view, saved_view
 class Draft:
     kind: str = "entry"                 # entry | opening | reminder | undo
     spoken: list[str] = field(default_factory=list)
+    side: str | None = None                 # "to" / "from": which way the money went, if said
     customer: dict | None = None
     candidates: list[dict] = field(default_factory=list)
     new_name: str | None = None
@@ -52,10 +53,13 @@ class Draft:
 
 
 class Session(Commands):
+    ASK_DUE_ON_UDHAAR = True                 # udhaar given asks "kab tak lautayenge?" (tests about other things turn it off)
+
     def __init__(self, ledger: Ledger, lang: str = "hi", llm=None):
         self.id = uuid.uuid4().hex
         self.ledger, self.lang = ledger, lang
         self.llm = llm                       # optional: Sarvam's LLM, a helper when the rules are unsure
+        self.passive = False                 # this turn was heard hands-free (a lone word is then not a name)
         self.stage, self.draft, self.queue, self.misses = "idle", None, [], 0
         self.done_in_batch: list[dict] = []
         self.batch_size = 0
@@ -109,7 +113,8 @@ class Session(Commands):
 
     def _unclear(self):
         self.misses += 1
-        key = "unclear_tap" if self.misses >= 3 else "not_saved" if self.stage.startswith("confirm") else "unclear"
+        key = ("unclear_tap" if self.misses >= 3 else "not_saved" if self.stage.startswith("confirm")
+               else "unclear_start" if self.stage == "idle" else "unclear")      # a new command: show how to say it
         out = self.reply(self._t(key), "error", "command" if self.stage == "idle" else "answer",
                          fallback=self.misses >= 3)
         return out
@@ -173,13 +178,15 @@ class Session(Commands):
             return self._advance()
         # entry / opening
         ai = self._ai_read(text, p, matches)
-        if not matches and not p.amount and not p.item_total and not p.direction and not ai:
+        just_a_name = (not self.passive and len(p.toks) <= 3 and names.guess_new_name(p.toks))   # "Arnold": start his entry
+        if not matches and not p.amount and not p.item_total and not p.direction and not ai and not just_a_name:
             self.draft = None
             return self._unclear()
         if not matches:
             d.new_name = names.guess_new_name(p.toks)
         d.amount, d.items, d.method = p.amount, p.items, p.method
         d.direction = "opening" if p.intent == "opening" else p.direction
+        self._hear_side(text)
         d.at = p.at.at if p.at else None
         self._take_note(text)
         d.readings = {"heard": p.amount}
@@ -234,9 +241,10 @@ class Session(Commands):
         if not d.direction:
             self.stage = "ask_direction"
             return self.reply(self._t("direction", who=who(d.customer, self.lang), amt=rupees(d.amount)), "direction",
-                              "answer", customer=self._card(d.customer), amount=d.amount)
-        if (d.direction in ("lent", "borrowed") or d.promise) and not d.due and not d.due_asked:
-            return self._due_ask()               # a loan: "when will it be returned?"
+                              "answer", customer=self._card(d.customer), amount=d.amount, side=d.side)
+        asks = ("credit", "lent", "borrowed") if self.ASK_DUE_ON_UDHAAR else ("lent", "borrowed")
+        if (d.direction in asks or d.promise) and not d.due and not d.due_asked:
+            return self._due_ask()               # udhaar or a loan: "when will it be returned?" (then a reminder)
         self.stage = "confirm"
         return self._readback()
 
@@ -274,6 +282,14 @@ class Session(Commands):
             found = names.find(toks, self.ledger.customers())
             if len(found) == 1:
                 picked = found[0].customer
+            elif len(found) > 1:                       # "Sharma ji": which one?
+                d.candidates = [m.customer for m in found]
+                return self._advance()
+        if picked is None and not d.candidates and not nlu.is_skip(toks):      # asked "whose?" and heard a name not in the khata: a new customer
+            new = names.guess_new_name(toks)
+            if new:
+                d.new_name = names.as_said(new, text)
+                return self._advance()
         if picked is None:
             return self._unclear()
         d.customer, d.candidates = picked, []
@@ -314,13 +330,19 @@ class Session(Commands):
         if nums[-1].confusable:
             heard, maybe = nums[-1].confusable[-1]
             d.amount_options, d.amount_reason = [d.amount, d.amount - heard + maybe], "confusable"
+        self._hear_side(text)
         if not d.direction:
             d.direction = nlu.direction_of(toks)
         return self._advance()
 
     def _on_ask_direction(self, text, toks, alts, choice, audio_id):
         d = self.draft
-        direction = choice or nlu.direction_of(toks) or ("payment" if has_any(toks, ["diye", "diya", "die"]) else None)
+        direction = choice or nlu.direction_of(toks)
+        if not direction:
+            if self._hear_side(text):
+                return self._advance()               # "I gave": ask again, only that side
+            if d.side != "to" and has_any(toks, ["diye", "diya", "die"]):
+                direction = "payment"
         if direction not in nlu.KINDS:
             return self._unclear()
         d.direction = direction

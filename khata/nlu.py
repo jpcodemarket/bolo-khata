@@ -100,8 +100,10 @@ def direction_of(toks: list[str]) -> str | None:
         return "borrowed"
     if has_any(toks, words("lent")):
         return "lent"
-    if has_any(toks, words("paid_out")) or (mine and has_any(toks, words("gave"))):
-        return "paid"
+    if has_any(toks, words("credit")) and not has_any(toks, words("payment")):
+        return "credit"                 # "I gave Sharma ji 340 udhaar": udhaar given, not "paid out"
+    if has_any(toks, words("paid_out")):
+        return "paid"                   # "I gave 1000" alone stays unclear: the app asks, offering the "you gave" side
     if has_any(toks, words("payment")):
         return "payment"
     if has_any(toks, words("credit")):
@@ -112,8 +114,10 @@ def direction_of(toks: list[str]) -> str | None:
         return "payment"            # "Verma ji ne 500 diye": Verma paid
     if by and took or took and not to:
         return "credit"             # "Sharma ji ne saaman liya": took on credit
-    if to and gave:
+    if to and gave and not mine:
         return "credit"             # "Sharma ji ko 340 diya": gave goods on credit
+    # "maine X ko 3000 diye" / "I gave 1000": money went to them, but as udhaar, a loan or a payment?
+    # Left unclear: the app asks, offering only the "you gave" kinds.
     return None
 
 

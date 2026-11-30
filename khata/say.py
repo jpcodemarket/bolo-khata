@@ -147,7 +147,7 @@ def who(c: dict, lang: str = "hi") -> str:
 
 
 DIR = {"hi": {"credit": "उधार", "payment": "जमा", "opening": "पुराना बाकी", "advance": "देना है", **{"lent": "नकद उधार दिया", "repaid_to_me": "उधार वापस मिला", "borrowed": "उधार लिया", "paid": "पैसे दिए", "repaid_by_me": "उधार लौटाया"}},
-       "en": {"credit": "on credit", "payment": "paid", "opening": "old balance", "advance": "you owe", **{"lent": "lent in cash", "repaid_to_me": "loan returned to you", "borrowed": "borrowed", "paid": "paid out", "repaid_by_me": "loan returned by you"}},
+       "en": {"credit": "given (udhaar)", "payment": "received", "opening": "old balance", "advance": "you owe", **{"lent": "lent in cash", "repaid_to_me": "loan returned to you", "borrowed": "borrowed", "paid": "paid out", "repaid_by_me": "loan returned by you"}},
        **say_langs.DIR}
 
 T = {
@@ -180,6 +180,7 @@ T = {
         "due_by": "{date} तक लौटाना है",
         "due_q_promise": "{who}: '{note}'. कब तक? जैसे '1 हफ़्ते में' या '15 तारीख तक'. मैं याद दिलाऊँगा.",
         "due_note": "{date} को याद दिलाऊँगा",
+        "unclear_start": "समझ नहीं आया. ऐसे बोलिए: 'शर्मा जी को 340 उधार' या 'वर्मा जी ने 500 दिए'.",
         "balance_zero": "{who} का कुछ बाकी नहीं है.",
         "reminder": "{who} को याद दिलाऊं? ₹{total} बाकी, UPI लिंक के साथ. भेज दूं?",
         "reminder_none": "{who} का कुछ बाकी नहीं, याद दिलाने की ज़रूरत नहीं.",
@@ -224,6 +225,7 @@ T = {
         "due_by": "to be returned by {date}",
         "due_q_promise": "{who}: '{note}'. By when? Like 'in a week' or 'by the 15th'. I'll remind you.",
         "due_note": "reminder on {date}",
+        "unclear_start": "Sorry, I didn't get that. Try: 'Sharma ji, 340 on credit' or 'Verma ji paid 500'.",
         "balance_zero": "{who} owes nothing.",
         "reminder": "Remind {who}? ₹{total} due, with a UPI link. Send it?",
         "reminder_none": "{who} owes nothing, no reminder needed.",
@@ -231,12 +233,12 @@ T = {
         "undo_ask": "Remove {who}'s ₹{amt} {dir}?",
         "undo_done": "Removed. The old entry stays in the history. {balance}.",
         "undo_none": "There's no entry to remove.",
-        "summary": "Today ₹{credit} given on credit, ₹{paid} received. Total due ₹{total}. {overdue}",
+        "summary": "Today you gave ₹{credit} on udhaar and received ₹{paid}. To collect in all: ₹{total}. {overdue}",
         "overdue": "{n} customers are unpaid for more than 30 days.",
         "multi": "I heard {n} entries. I'll check each one.",
         "done": "Done.",
-        "receipt": "{shop}: ₹{amt} on credit {day}, total due ₹{total}. Tell us if this is wrong.",
-        "receipt_pay": "{shop}: ₹{amt} received {day}, thank you. Due ₹{total}.",
+        "receipt": "{shop}: you took ₹{amt} on udhaar {day}; you now owe ₹{total} in all. Tell us if this is wrong.",
+        "receipt_pay": "{shop}: ₹{amt} received {day}, thank you. Still to pay: ₹{total}.",
         "remind_text": "Namaste {name}, from {shop}. ₹{total} is due. Please pay by UPI when convenient: {link} Thank you.",
     },
 }

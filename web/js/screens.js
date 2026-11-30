@@ -102,11 +102,15 @@ const SCREENS = {
       <p class="note">${tr('asked_twice')}</p>`;
   },
 
+  // Which kind? If the words said which way the money went ("diye" / "mile"), only that side is offered.
   direction(d, r) {
     const btn = (k) => `<button class="kind" data-choice="${k}">${tr('k_' + k)}</button>`;
+    const col = (side) => `<div class="kind-col ${side}"><b class="hd">${tr(side === 'to' ? 'group_to' : 'group_from')}</b>
+      ${(side === 'to' ? TO_THEM : FROM_THEM).map(btn).join('')}</div>`;
+    const one = d.side === 'to' || d.side === 'from';
     return `<h2 class="ask hd">${tr('udhaar_or_jama')}</h2>${quote(r.say)}
-      <div class="kinds"><div class="kind-col to"><b class="hd">${tr('group_to')}</b>${TO_THEM.map(btn).join('')}</div>
-      <div class="kind-col from"><b class="hd">${tr('group_from')}</b>${FROM_THEM.map(btn).join('')}</div></div>`;
+      <div class="kinds ${one ? 'one' : ''}">${one ? col(d.side) : col('to') + col('from')}</div>
+      ${one ? `<button class="link-btn" data-show-all>${tr('show_all_kinds')}</button>` : ''}`;
   },
 
   // A loan: when will it come back? Buttons for the usual answers, or say it.

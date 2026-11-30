@@ -89,6 +89,9 @@ export default {
   ai_badge: "AI એ સમજ્યું",
   ai_badge_tip: "Sarvam AI એ આ વાક્ય સમજવામાં મદદ કરી. રકમ એ જ છે જે બોલાઈ.",
   ai_understand: "AI થી સમજવું (Sarvam)",
+  not_heard: "કંઈ સંભળાયું નહીં. માઇક દબાવીને ફરી બોલો, અથવા લખો.",
+  mic_error: "માઇકમાં તકલીફ ({code}). ફરી દબાવો, અથવા લખો.",
+  show_all_kinds: "બધા પ્રકાર જુઓ",
   // log in
   phone_title: "તમારો મોબાઇલ નંબર નાખો",
   phone_sub: "આ જ નંબરથી તમારું ખાતું ખૂલશે",

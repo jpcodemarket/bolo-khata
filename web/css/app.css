@@ -351,3 +351,5 @@ body.logged-out .tabs, body.logged-out #btn-settings, body.logged-out .brand .sm
 .note-line { margin-top: 3px; font-size: 14px; color: var(--ink); font-style: italic; opacity: .85; overflow-wrap: anywhere; }
 .ai-chip { display: table; margin-top: 6px; padding: 1px 8px; border: 2px solid #7C3AED; border-radius: 8px; color: #6D28D9;
   background: #F5F3FF; font: 700 13px var(--hd); }
+.kinds.one { grid-template-columns: 1fr; }
+.kinds.one .kind { min-height: 58px; font-size: 17px; }

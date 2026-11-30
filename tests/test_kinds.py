@@ -22,7 +22,8 @@ def ledger():
     ("Verma ji ko 2000 nakad udhaar diye", "lent"),
     ("Verma ji ne udhaar lautaya 2000", "repaid_to_me"),
     ("Gupta wholesale se 5000 udhaar liya", "borrowed"),
-    ("maine Gupta wholesale ko 3000 diye", "paid"),
+    ("maine Gupta wholesale ko 3000 diye", None),              # udhaar, loan or payment? the app asks
+    ("maine Gupta wholesale ko 3000 payment kiya", "paid"),
     ("maine Gupta wholesale ka loan lautaya 3000", "repaid_by_me"),
     ("I paid Gupta 3000", "paid"),
     ("Verma ji returned the loan 2000", "repaid_to_me"),
@@ -166,7 +167,7 @@ def test_promise_without_a_time_asks_when(ledger):
     r = s.handle("Ramu bhaiya ko 300 udhaar, salary aane pe dega")         # "salary" is not "saal" (a year)
     assert r["screen"] == "due"
     r = s.handle("15 tarikh tak")
-    assert r["screen"] == "readback" and r["data"]["amount"] == 300 and "reminder on" in r["say"]
+    assert r["screen"] == "readback" and r["data"]["amount"] == 300 and "to be returned by" in r["say"]
 
 
 def test_saying_another_day_corrects_the_day_not_the_amount(ledger):
@@ -174,3 +175,53 @@ def test_saying_another_day_corrects_the_day_not_the_amount(ledger):
     s.handle("Gopal ji ko 200 udhaar")
     r = s.handle("nahi, kal ka tha")
     assert r["data"]["amount"] == 200 and r["data"]["date"]
+
+
+
+@pytest.mark.asks_due
+def test_udhaar_given_asks_when_it_comes_back_and_reminds(ledger):
+    s = Session(ledger, "en")
+    r = s.handle("Gave Patel uncle 200 udhaar")
+    assert r["screen"] == "due" and r["data"]["kind"] == "credit"
+    r = s.handle("15 days")
+    assert r["screen"] == "readback" and "given (udhaar)" in r["say"] and "to be returned by" in r["say"]
+    s.handle("yes")
+    entry = ledger.recent(1)[0]
+    assert entry["due_at"] and ledger.due_reminders() == []
+    later = ledger.due_reminders(now() + timedelta(days=11))           # two-thirds of 15 days: remind
+    assert [e["id"] for e in later] == [entry["id"]]
+    s2 = Session(ledger, "en")                                          # Patel uncle pays: the reminder ends
+    s2.handle("Patel uncle ne 200 diye")
+    s2.handle("yes")
+    assert ledger.due_reminders(now() + timedelta(days=11)) == []
+
+
+@pytest.mark.asks_due
+def test_udhaar_return_date_can_be_skipped(ledger):
+    s = Session(ledger, "hi")
+    s.handle("गोपाल जी को 200 उधार")
+    r = s.handle("", choice="skip")
+    assert r["screen"] == "readback" and "लौटाना" not in r["say"]
+
+
+def test_english_says_given_and_to_collect(ledger):
+    r = Session(ledger, "en").handle("Gave Patel uncle 200 udhaar")
+    assert "given (udhaar)" in r["say"] and "To collect" in r["say"] and "credit" not in r["say"]
+
+
+def test_i_gave_asks_only_the_gave_side(ledger):
+    s = Session(ledger, "en")
+    r = s.handle("I have given 1000 rupees")
+    assert r["say"].startswith("For whom")                       # "have given" is not a name
+    r = s.handle("Verma ji")
+    assert r["screen"] == "direction" and r["data"]["side"] == "to"
+
+
+def test_i_got_asks_only_the_got_side(ledger):
+    r = Session(ledger, "en").handle("I got 500 from Verma ji")
+    assert r["screen"] == "direction" and r["data"]["side"] == "from"
+
+
+def test_i_is_not_part_of_a_new_name(ledger):
+    r = Session(ledger, "hi").handle("मैंने गुप्ता होलसेल को 3000 दिए")
+    assert "नया ग्राहक: गुप्ता होलसेल?" in r["say"]

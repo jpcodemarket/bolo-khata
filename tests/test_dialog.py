@@ -147,13 +147,13 @@ def test_summary(ledger):
 
 
 def test_three_misses_offer_typing(ledger):
-    _, r = talk(ledger, "blah", "blah", "blah")
+    _, r = talk(ledger, "kya haal hai bhai", "aaj garmi bahut hai", "chalo theek hai phir")   # chatter, not names
     assert r[2]["data"]["fallback"] is True
 
 
 def test_english_replies(ledger):
     _, r = talk(ledger, "Patel uncle ko 100 udhaar", lang="en")
-    assert "on credit" in r[0]["say"] and "Correct?" in r[0]["say"]
+    assert "given (udhaar)" in r[0]["say"] and "Correct?" in r[0]["say"]
 
 
 def test_phone_from_spoken_digits():
@@ -182,3 +182,56 @@ def test_english_commands(ledger):
     assert say("Joshi ji old balance 2000")["data"]["direction"] == "opening"
     assert say("How much does medical Sharma ji owe?")["screen"] == "balance"
     assert say("The last one was wrong")["screen"] == "undo"
+
+
+def test_a_name_alone_starts_that_persons_entry(ledger):
+    s, r = talk(ledger, "Arnold", lang="en")
+    assert r[0]["screen"] == "newcustomer" and "Arnold" in r[0]["say"]
+    s.handle("skip")
+    r = s.handle("500")
+    assert r["screen"] == "direction"
+    r = s.handle("on credit")
+    assert r["screen"] == "readback" and "(Arnold)" not in r["say"]       # his name is not a description
+
+
+def test_whose_question_takes_a_new_name(ledger):
+    s, r = talk(ledger, "500 on credit", "Arnold", "skip", lang="en")
+    assert r[0]["say"].startswith("For whom") and r[1]["screen"] == "newcustomer" and r[2]["screen"] == "readback"
+
+
+def test_whose_question_with_two_sharmas_asks_which(ledger):
+    s, r = talk(ledger, "500 udhaar", "Sharma ji", "gali 4 wale")
+    assert r[1]["screen"] == "which" and len(r[1]["data"]["candidates"]) == 2 and r[2]["screen"] == "readback"
+
+
+def test_new_name_stays_in_its_own_clause(ledger):
+    s, r = talk(ledger, "Ramesh Traders, 500 udhaar, shaadi ke liye")
+    assert "Ramesh Traders?" in r[0]["say"]
+
+
+def test_not_understood_shows_how_to_say_it(ledger):
+    s, r = talk(ledger, "क्या हाल है भाई कैसे हो आप")
+    assert r[0]["screen"] == "error" and "340" in r[0]["say"]
+
+
+@pytest.mark.parametrize("lang, lines, side", [
+    ("en", ["I gave 1000 rupees", "Verma ji"], "to"),
+    ("en", ["Verma ji", "I gave 1000 rupees"], "to"),            # name first
+    ("en", ["Verma ji", "1000", "I gave"], "to"),                # said at "which kind?"
+    ("en", ["I gave 1000 rupees", "Verma ji", "I got"], "from"), # the latest one counts
+    ("en", ["Verma ji gave me 1000"], "from"),
+    ("en", ["Verma ji gave 1000"], "from"),
+    ("hi", ["वर्मा जी", "1000", "मैंने दिए"], "to"),              # was taken as "payment received"
+    ("hi", ["वर्मा जी 1000 दिए"], None),                          # whose giving is not clear: both sides
+    ("kn", ["ನಾನು 1000 ರೂಪಾಯಿ ಕೊಟ್ಟೆ", "ವರ್ಮಾ ಜೀ"], "to"),         # "I" is not a new customer
+    ("mr", ["मी 1000 रुपये दिले", "वर्मा जी"], "to"),
+    ("gu", ["મેં 1000 રૂપિયા આપ્યા", "વર્મા જી"], "to"),
+])
+def test_only_the_side_that_was_said_is_offered(ledger, lang, lines, side):
+    _, r = talk(ledger, *lines, lang=lang)
+    assert r[-1]["screen"] == "direction" and r[-1]["data"]["side"] == side
+
+
+def test_new_name_after_to(ledger):
+    _, r = talk(ledger, "I gave 1000 rupees to Arnold", lang="en")
+    assert r[0]["screen"] == "newcustomer" and "Arnold" in r[0]["say"]

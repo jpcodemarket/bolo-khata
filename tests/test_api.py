@@ -49,7 +49,7 @@ def test_ledger_and_customer_pages(client):
     page = client.get(f"/api/customers/{cid}").json()
     assert page["entries"] and "•" in page["customer"]["phone_masked"]
     assert "कुल बाकी" in client.get(f"/api/customers/{cid}/statement").text
-    assert "Total due" in client.get(f"/api/customers/{cid}/statement?lang=en").text
+    assert "To collect" in client.get(f"/api/customers/{cid}/statement?lang=en").text
 
 
 def test_audio_proof_round_trip(client):

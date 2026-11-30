@@ -54,6 +54,13 @@ async function ensureSession() {
   if (!session) session = (await api('/api/session', { method: 'POST', body: { lang } })).id;
 }
 
+// What went wrong with the mic, in the shopkeeper's language (with the phone's own error name).
+function micError(err) {
+  if (err.code === 'mic_denied') return tr('mic_denied');
+  if (err.code === 'no-recogniser' || err.code === 'no_mic') return tr('no_mic');
+  return tr('mic_error', { code: err.code || err.message || '?' });
+}
+
 function stopListening() {
   ++turnNo;                          // whatever the mic was hearing is dropped
   voice.stop();
@@ -91,6 +98,7 @@ export async function listen() {
     $('type-box').placeholder = tr('compose_ph');
     if (my !== turnNo) return;
     if (!heard.text) {                       // silence: nothing to answer
+      hooks.toast?.(tr('not_heard'));
       if (!last) close();                     // first turn: just close
       else mode = 'tap';                      // a question is open: leave it (and its buttons) on screen
       return;
@@ -102,7 +110,7 @@ export async function listen() {
     mic.classList.remove('listening');
     $('type-box').placeholder = tr('compose_ph');
     mode = 'tap';
-    const msg = tr(err.code === 'mic_denied' ? 'mic_denied' : 'no_mic');
+    const msg = micError(err);
     if (asking) hooks.toast?.(msg);           // keep the question and its buttons
     else $('screen').innerHTML = `<h2 class="ask hd">${msg}</h2>`;
     flashType();
@@ -183,6 +191,10 @@ async function show(reply) {
 
 function onClick(e) {
   if (e.target.closest('[data-stop]')) { voice.stop(); return; }   // "done talking": stop early
+  if (e.target.closest('[data-show-all]')) {                        // the side was wrong: show every kind
+    $('screen').innerHTML = render({ ...last, data: { ...last.data, side: null } });
+    return;
+  }
   const el = e.target.closest('[data-choice],[data-undo],[data-say],[data-open-customer]');
   if (!el) return;
   clearTimeout(closeTimer);
@@ -253,9 +265,11 @@ export async function listenIn(form) {
       mode = 'voice';
       opened = true;
       send(heard.text, { alternatives: heard.alternatives, audio: heard.audio, fromVoice: true });
+    } else if (my === turnNo) {
+      hooks.toast?.(tr('not_heard'));                // never end silently
     }
   } catch (err) {
-    if (my === turnNo) hooks.toast?.(tr(err.code === 'mic_denied' ? 'mic_denied' : 'no_mic'));
+    if (my === turnNo) hooks.toast?.(micError(err));
   }
   reset();
   return opened;

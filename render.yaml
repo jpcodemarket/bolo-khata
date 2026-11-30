@@ -1,0 +1,14 @@
+# Render: New > Blueprint, or New > Web Service with this repository (Docker).
+# The free plan has no disk: shops and entries are lost when the service restarts or sleeps.
+# To keep them, use a paid plan with a disk mounted at /app/runtime.
+services:
+  - type: web
+    name: bolo-khata
+    runtime: docker
+    plan: free
+    healthCheckPath: /healthz
+    envVars:
+      - key: FORWARDED_ALLOW_IPS      # Render's proxy ends HTTPS; trust its headers so the login cookie is Secure
+        value: "*"
+      - key: SARVAM_API_KEY           # optional: set it in the dashboard, never here
+        sync: false

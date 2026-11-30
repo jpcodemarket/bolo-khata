@@ -54,6 +54,7 @@ def turn(sid: str, body: Turn, request: Request):
         choice = int(choice)
     choice = None if choice is None else str(choice)
     idle, misses = s.stage == "idle", s.misses
+    s.passive = body.passive
     out = s.handle(body.text, body.alternatives[:2], body.audio_id, choice)
     if body.passive and idle and out["stage"] == "idle" and out["screen"] == "error":
         s.misses = misses                          # shop chatter is not a "didn't understand"

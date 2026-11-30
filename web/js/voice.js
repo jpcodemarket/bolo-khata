@@ -11,7 +11,9 @@ import { lang, speechCode } from './i18n.js';
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
 let engines = { wispr: {}, sarvam: {} };
 let current = null;          // { stop() } of the running capture
-let recordOK = true;         // turned off if the phone can't record and recognise at once
+// Android Chrome's recogniser gives up silently when a recorder holds the mic too,
+// so there the recogniser listens alone (proof is recorded with a cloud key).
+let recordOK = !/Android/i.test(navigator.userAgent);
 let audioEl = null;
 
 export function configure(cfg) { engines = cfg.engines || engines; }
@@ -64,7 +66,8 @@ function meter(stream, onLevel) {
 // handed back as a promise that uploads while the app is already answering.
 function captureBrowser({ onInterim, onLevel, timeoutMs }) {
   return new Promise((resolve, reject) => {
-    const recP = recordOK ? startRecorder(onLevel).catch(() => null) : Promise.resolve(null);
+    const recording = recordOK;
+    const recP = recording ? startRecorder(onLevel).catch(() => null) : Promise.resolve(null);
     const r = new SR();
     r.lang = code();
     r.interimResults = true;
@@ -84,8 +87,9 @@ function captureBrowser({ onInterim, onLevel, timeoutMs }) {
       clearInterval(quiet);
       const text = (finalText || shown).trim();
       const audio = recP.then((rec) => (rec ? rec.finish(Boolean(text)) : null)).catch(() => null);
+      if (!text && recording) recordOK = false;     // nothing came back while recording too: listen alone from now on
       if (err && !text) { audio.then(() => {}); return reject(err); }
-      resolve({ text, alternatives: alts, audio });
+      resolve({ text, alternatives: alts, audio, heardAny });
     };
     r.onresult = (ev) => {
       heardAny = true;
@@ -103,7 +107,7 @@ function captureBrowser({ onInterim, onLevel, timeoutMs }) {
       onInterim(shown);
     };
     r.onerror = (ev) => {
-      if (ev.error === 'audio-capture' && rec) recordOK = false;  // recorder and recogniser fought over the mic
+      if (ev.error === 'audio-capture') recordOK = false;          // recorder and recogniser fought over the mic
       if (ev.error === 'no-speech' || ev.error === 'aborted') return finish();
       finish(Object.assign(new Error(ev.error), { code: ev.error === 'not-allowed' ? 'mic_denied' : ev.error }));
     };
