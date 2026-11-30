@@ -136,14 +136,13 @@ Copy `.env.example` to `.env`, or set these in the environment. Docker Compose p
 
 | Setting | What it does | Without it |
 |---|---|---|
-| `WISPR_API_KEY` | Wispr Flow listens (16 kHz WAV, with the customer names as dictionary context so it spells "Fatima didi" right). Access needs approval from Wispr. | — |
-| `SARVAM_API_KEY` | Sarvam listens (`saaras:v3`, code-mix Hinglish) and speaks (`bulbul:v3`) | — |
+| `SARVAM_API_KEY` | Sarvam listens (`saaras:v4`, code-mix Hinglish, customer names as key terms) and speaks (`bulbul:v3`) | — |
 | `SARVAM_SPEAKER` | Sarvam voice name | Sarvam's default |
 | `DEMO_DATA` | `off` starts with an empty ledger | the demo shop |
 | `AUDIO_KEEP_DAYS` | Days each entry's voice is kept | 180 |
 | `DATA_DIR` | Where the ledger and audio live | `./runtime` (a Docker volume) |
 
-**Voice engines in order:** Wispr Flow → Sarvam → the phone's own recogniser (needs no key and no server call). If a cloud service fails, the next one takes over. **Speaking:** Sarvam if set, otherwise the phone's own Hindi or English voice. Keys stay on the server. The Settings screen shows each engine as **चालू** or **key not set**.
+**Listening:** Sarvam if set, otherwise the phone's own recogniser (needs no key and no server call). If Sarvam fails, the phone's recogniser takes over. **Speaking:** Sarvam if set, otherwise the phone's own Hindi or English voice. Keys stay on the server. The Settings screen shows each engine as **चालू** or **key not set**.
 
 The shop's name, UPI ID, language and large-amount limit are set on the first-run screen (or Settings) and stored in the ledger, not in `.env`.
 
@@ -185,7 +184,7 @@ khata/                 the server (Python)
   say_langs.py           the same sentences in Marathi, Gujarati, Bengali and Kannada
   ledger.py              SQLite: shop, customers, entries, reversals, edit log
   messages.py            receipts and reminders: WhatsApp, SMS and UPI links, QR code
-  speech.py              Sarvam saaras:v4 listening (customer names as key terms), bulbul:v3 speaking; Wispr Flow
+  speech.py              Sarvam saaras:v4 listening (customer names as key terms), bulbul:v3 speaking
   llm.py                 Sarvam's LLM (JSON schema): helps the rules when unsure, never adds money
   seed.py                the demo shop
   routes/                the API: auth · counter · khata_book · shop · voice
@@ -266,7 +265,7 @@ python -m pytest -q
 - **The ledger lives on the server** (one SQLite file per shop in a Docker volume), not yet encrypted on the phone as planned in docs/PLAN.md §10.
 - **Log in is phone + PIN, not OTP.** An OTP needs an SMS gateway and keys, which the app must run without. PINs are scrypt hashes and five wrong tries lock the number for 10 minutes; a 4-digit PIN is still a small secret, so OTP or device binding should come before real money decisions rest on it. "Forgot PIN" isn't built yet.
 - **Offline:** the app opens without a network and keeps what was said as a draft (**अधूरा**), but understanding needs the server, so the draft is finished when the network is back. Nothing touches a balance until it is read back and confirmed.
-- **Voice quality depends on the engine.** The phone's own recogniser varies by phone and noise; Sarvam handles Hinglish better. The Wispr Flow API needs approval and hasn't been tested with a real key.
+- **Voice quality depends on the engine.** The phone's own recogniser varies by phone and noise; Sarvam handles Hinglish better.
 - **Recording and recognising at once** works in desktop Chrome; on phones where the two fight over the mic, the app keeps recognising and skips the recording.
 - **UPI links in WhatsApp text** are not clickable in every app, so the QR and the plain UPI ID are shown too.
 - **Languages:** six of India's 22 scheduled languages. The Marathi, Gujarati, Bengali and Kannada words and sentences were written for this prototype and tested by rule, not yet by native-speaking shopkeepers; each file says so. Names are shown in each script by letter mapping, so a Hindi name in Bengali can read slightly off (*মেডিকল* for *মেডিকেল*). Adding a language: a row in `khata/langs.py`, its words in `numbers.py`, `words.py` and `say_langs.py`, and `web/js/lang/<code>.js`.

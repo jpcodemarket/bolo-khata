@@ -10,7 +10,7 @@ Example: the shopkeeper says *"शर्मा जी को तीन सौ �
 
 | Step | Where | What happens |
 |---|---|---|
-| 1 | `web/js/voice.js` | The browser's recogniser (`hi-IN`, 3 alternatives) returns the words; a `MediaRecorder` records the same speech. With a Wispr or Sarvam key, the page records 16 kHz WAV instead, stops after ~1.2 s of quiet, and posts it to `/api/stt`. |
+| 1 | `web/js/voice.js` | The browser's recogniser (`hi-IN`, 3 alternatives) returns the words; a `MediaRecorder` records the same speech. With a Sarvam key, the page records 16 kHz WAV instead, stops after ~1.2 s of quiet, and posts it to `/api/stt`. |
 | 2 | `web/js/voice.js` | The recording is uploaded to `/api/audio` and gets an id: the proof for this entry. |
 | 3 | `web/js/talk.js` | `POST /api/session/{id}/turn` with `{ text, alternatives, audio_id }`. |
 | 4 | `khata/text.py` | Devanagari becomes Latin (*sharmaa jii ko tiin sau chaaliis udhaar*), then each word is folded (*sharma ji ko tin sau chalis udhar*), so every spelling of a word meets the same key. |

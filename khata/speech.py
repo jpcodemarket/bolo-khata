@@ -1,12 +1,10 @@
 """Cloud speech, used only when a key is set. Keys stay on the server.
 
-Listening order: Wispr Flow -> Sarvam saaras:v4 (code-mix for Hinglish, the
-customer names as key terms) -> the browser's own recogniser (which needs no
-server at all). Speaking: Sarvam bulbul:v3, else the phone's own voice. Audio is
-passed through and never logged. Understanding with Sarvam's LLM is in llm.py.
-
-Wispr Flow gets the customer names as dictionary context, so it spells
-"Sharma ji" and "Fatima didi" the way the ledger does.
+Listening: Sarvam saaras:v4 (code-mix for Hinglish, the customer names as key
+terms, so it spells "Sharma ji" and "Fatima didi" the way the ledger does), else
+the browser's own recogniser (which needs no server at all). Speaking: Sarvam
+bulbul:v3, else the phone's own voice. Audio is passed through and never logged.
+Understanding with Sarvam's LLM is in llm.py.
 """
 import base64
 import json
@@ -19,7 +17,6 @@ from .langs import LANGS
 
 log = logging.getLogger("khata.speech")
 SARVAM = "https://api.sarvam.ai"
-WISPR = "https://platform-api.wisprflow.ai/api/v1/dash/api"
 LANG_CODE = {code: v["speech"] for code, v in LANGS.items()}
 
 
@@ -28,14 +25,8 @@ class SpeechError(Exception):
 
 
 async def transcribe(cfg: Settings, wav: bytes, lang: str, names: list[str]) -> dict:
-    """WAV (16 kHz mono) in -> {"text", "engine"}; tries each engine that has a key."""
+    """WAV (16 kHz mono) in -> {"text", "engine"} from Sarvam, when its key is set."""
     errors = []
-    if cfg.wispr_key:
-        try:
-            return {"text": await _wispr(cfg, wav, lang, names), "engine": "wispr"}
-        except Exception as err:  # fall through to the next engine
-            errors.append(f"wispr: {err}")
-            log.warning("wispr listening failed: %s", err)
     if cfg.sarvam_key:
         try:
             return {"text": await _sarvam_stt(cfg, wav, lang, list(names)), "engine": "sarvam"}
@@ -43,19 +34,6 @@ async def transcribe(cfg: Settings, wav: bytes, lang: str, names: list[str]) -> 
             errors.append(f"sarvam: {err}")
             log.warning("sarvam listening failed: %s", err)
     raise SpeechError("; ".join(errors) or "no speech key set")
-
-
-async def _wispr(cfg: Settings, wav: bytes, lang: str, names: list[str]) -> str:
-    async with httpx.AsyncClient(timeout=15) as http:
-        res = await http.post(WISPR, headers={"Authorization": f"Bearer {cfg.wispr_key}"}, json={
-            "audio": base64.b64encode(wav).decode(),
-            "language": [lang],
-            "context": {"dictionary_context": names[:100]},
-        })
-    if res.status_code != 200:
-        raise SpeechError(f"HTTP {res.status_code}")
-    data = res.json()
-    return (data.get("text") or data.get("transcript") or "").strip()
 
 
 def keyterms(names) -> list[str]:

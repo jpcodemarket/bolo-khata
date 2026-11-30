@@ -45,7 +45,7 @@ def get_audio(aid: str, request: Request):
 @router.post("/stt")
 async def stt(file: UploadFile, request: Request, lang: str = "hi"):
     cfg = request.app.state.cfg
-    if not (cfg.wispr_key or cfg.sarvam_key):
+    if not cfg.sarvam_key:
         raise HTTPException(503, "key not set")
     wav = await file.read(MAX_AUDIO + 1)
     if len(wav) > MAX_AUDIO:

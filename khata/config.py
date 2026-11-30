@@ -20,7 +20,6 @@ class Settings:
     data_dir: Path
     sarvam_key: str
     sarvam_speaker: str
-    wispr_key: str
     demo_data: bool
     audio_days: int
 
@@ -29,7 +28,6 @@ class Settings:
         """Which voice engines are live, for the settings screen ("key not set")."""
         return {
             "browser": {"listen": True, "speak": True},
-            "wispr": {"listen": bool(self.wispr_key)},
             "sarvam": {"listen": bool(self.sarvam_key), "speak": bool(self.sarvam_key), "understand": bool(self.sarvam_key)},
         }
 
@@ -43,7 +41,6 @@ def load() -> Settings:
         data_dir=data,
         sarvam_key=os.environ.get("SARVAM_API_KEY", "").strip(),
         sarvam_speaker=os.environ.get("SARVAM_SPEAKER", "").strip(),
-        wispr_key=os.environ.get("WISPR_API_KEY", "").strip(),
         demo_data=os.environ.get("DEMO_DATA", "on").lower() != "off",
         audio_days=int(os.environ.get("AUDIO_KEEP_DAYS", "180") or 180),
     )

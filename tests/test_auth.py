@@ -9,7 +9,7 @@ from khata.main import create_app
 
 @pytest.fixture
 def app(tmp_path, monkeypatch):
-    for key in ("SARVAM_API_KEY", "WISPR_API_KEY"):
+    for key in ("SARVAM_API_KEY",):
         monkeypatch.delenv(key, raising=False)
     monkeypatch.setenv("DATA_DIR", str(tmp_path))
     monkeypatch.chdir(tmp_path)

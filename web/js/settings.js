@@ -23,7 +23,7 @@ export function showSettings(cfg, { onSaved, toast, view, setup = false, me = {}
       <button class="btn ${setup ? 'saffron wide' : 'dark'}" type="submit">${setup ? tr('start') : tr('save')}</button>
     </form>
     <div class="card form"><b class="hd">${tr('engines')}</b>
-      ${engine(tr('phone_voice'), voice.canListen())}${engine('Wispr Flow', cfg.engines.wispr.listen)}${engine('Sarvam', cfg.engines.sarvam.listen)}${engine(tr('ai_understand'), cfg.engines.sarvam.understand)}
+      ${engine(tr('phone_voice'), voice.canListen())}${engine('Sarvam', cfg.engines.sarvam.listen)}${engine(tr('ai_understand'), cfg.engines.sarvam.understand)}
     </div>
     <p class="note">🔒 ${tr('privacy', { d: cfg.audio_days })}</p>
     ${accountCard(me)}

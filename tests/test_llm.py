@@ -117,7 +117,7 @@ class FakeClient:
 
 
 def cfg():
-    return Settings(data_dir=None, sarvam_key="k", sarvam_speaker="", wispr_key="", demo_data=False, audio_days=180)
+    return Settings(data_dir=None, sarvam_key="k", sarvam_speaker="", demo_data=False, audio_days=180)
 
 
 def test_sarvam_listening_request(monkeypatch):

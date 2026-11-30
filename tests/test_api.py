@@ -8,7 +8,7 @@ from khata.main import create_app
 
 @pytest.fixture
 def client(tmp_path, monkeypatch):
-    for key in ("SARVAM_API_KEY", "WISPR_API_KEY"):
+    for key in ("SARVAM_API_KEY",):
         monkeypatch.delenv(key, raising=False)
     monkeypatch.setenv("DATA_DIR", str(tmp_path))
     monkeypatch.chdir(tmp_path)                     # no .env here
@@ -23,7 +23,7 @@ def test_starts_without_keys_and_serves_the_app(client):
     page = client.get("/app")
     assert page.status_code == 200 and 'id="counter-form"' in page.text and 'id="type-box"' in page.text and 'btn-speak' not in page.text
     cfg = client.get("/api/config").json()
-    assert cfg["engines"]["wispr"]["listen"] is False and cfg["engines"]["sarvam"]["speak"] is False
+    assert "wispr" not in cfg["engines"] and cfg["engines"]["sarvam"]["speak"] is False
     assert cfg["shop"]["name"] == "Gupta Kirana"
 
 

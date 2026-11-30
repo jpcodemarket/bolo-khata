@@ -8,7 +8,6 @@ services:
     environment:
       - SARVAM_API_KEY=${SARVAM_API_KEY:-}
       - SARVAM_SPEAKER=${SARVAM_SPEAKER:-}
-      - WISPR_API_KEY=${WISPR_API_KEY:-}
       - DEMO_DATA=${DEMO_DATA:-on}
       - AUDIO_KEEP_DAYS=${AUDIO_KEEP_DAYS:-180}
     volumes:

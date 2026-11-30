@@ -2,14 +2,14 @@
 // - With no keys: the browser's own recogniser (hi-IN / en-IN, up to 3
 //   alternatives, which the server compares as a second reading of the amount)
 //   and the phone's own voice.
-// - With WISPR_API_KEY or SARVAM_API_KEY on the server: we record 16 kHz WAV,
+// - With SARVAM_API_KEY on the server: we record 16 kHz WAV,
 //   end the turn after ~1.2 s of quiet, and the server transcribes it.
 // - Either way the recording is uploaded once as proof for the entry.
 import { api } from './api.js';
 import { lang, speechCode } from './i18n.js';
 
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-let engines = { wispr: {}, sarvam: {} };
+let engines = { sarvam: {} };
 let current = null;          // { stop() } of the running capture
 // Android Chrome's recogniser gives up silently when a recorder holds the mic too,
 // so there the recogniser listens alone (proof is recorded with a cloud key).
@@ -18,7 +18,7 @@ let audioEl = null;
 
 export function configure(cfg) { engines = cfg.engines || engines; }
 export const canListen = () => Boolean(SR) || cloudListen();
-const cloudListen = () => Boolean(engines.wispr?.listen || engines.sarvam?.listen) && Boolean(navigator.mediaDevices);
+const cloudListen = () => Boolean(engines.sarvam?.listen) && Boolean(navigator.mediaDevices);
 const code = speechCode;
 const RUPEES = { hi: 'रुपये', en: 'rupees', mr: 'रुपये', gu: 'રૂપિયા', bn: 'টাকা', kn: 'ರೂಪಾಯಿ' };
 
